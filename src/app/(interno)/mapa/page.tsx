@@ -1,26 +1,16 @@
-"use client";
+import { MapaMultiverso } from "../../../components/mapa/MapaMultiverso";
+import { buscarEtapasDaTrilha } from "../../../services/trilhas";
 
-import { useState } from "react";
-import { MarcadorObra } from "../../../components/mapa/MarcadorObra";
+export default async function MapaPage() {
+  const etapas = await buscarEtapasDaTrilha("curta").catch(() => null);
 
-const titulos = ["Homem de Ferro", "Vingadores: Guerra Infinita"];
+  return (
+    <main>
+      <h1>Mapa do Multiverso</h1>
 
-export default function MapaPage() {
-    const [obraSelecionada, setObraSelecionada] = useState<string | null>(null);
-
-    return (
-        <main>
-        <h1>Mapa do Multiverso</h1>
-        {titulos.map((titulo) => (
-        <MarcadorObra
-          key={titulo}
-          titulo={titulo}
-          selecionado={obraSelecionada === titulo}
-          onSelecionar={() => setObraSelecionada(titulo)}
-        />
-      ))}
-
-      {obraSelecionada && <p>Obra selecionada: {obraSelecionada}</p>}
+      {etapas === null && <p>Não foi possível carregar a trilha.</p>}
+      {etapas?.length === 0 && <p>Nenhuma obra nesta trilha.</p>}
+      {etapas && etapas.length > 0 && <MapaMultiverso etapas={etapas} />}
     </main>
-    );
+  );
 }
