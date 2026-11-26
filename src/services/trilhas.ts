@@ -7,15 +7,45 @@ type RespostaMapa = {
   dados: EtapaMapa[];
 };
 
-export async function buscarEtapasDaTrilha(slug: string): Promise<EtapaMapa[]> {
+type Trilha = {
+  slug: string;
+  nome: string;
+};
+
+type Pagina<T> = {
+  dados: T[];
+  totalPaginas: number;
+};
+
+async function consultarPagina<T>(caminho: string): Promise<Pagina<T>> {
   const origem = process.env.MARVEL_API_URL ?? "http://localhost:3000";
-  const url = new URL(`/explorar/trilhas/${encodeURIComponent(slug)}/mapa`, origem);
-  const resposta = await fetch(url, { cache: "no-store" });
+  const resposta = await fetch(new URL(caminho, origem), { cache: "no-store" });
 
   if (!resposta.ok) {
-    throw new Error(`Erro ao consultar a trilha. HTTP ${resposta.status}`);
+    throw new Error(`Erro ao consultar a API. HTTP ${resposta.status}`);
   }
 
-  const mapa: RespostaMapa = await resposta.json();
+  return resposta.json();
+}
+
+export async function listarTrilhas(): Promise<Trilha[]> {
+  const primeira = await consultarPagina<Trilha>("/trilhas?pagina=1&limite=50");
+  const trilhas = [...primeira.dados];
+
+  for (let pagina = 2; pagina <= primeira.totalPaginas; pagina++) {
+    const resultado = await consultarPagina<Trilha>(
+      `/trilhas?pagina=${pagina}&limite=50`,
+    );
+    trilhas.push(...resultado.dados);
+  }
+
+  return trilhas;
+}
+
+export async function buscarEtapasDaTrilha(slug: string): Promise<EtapaMapa[]> {
+  
+    const mapa: RespostaMapa = await consultarPagina<EtapaMapa>(
+    `/explorar/trilhas/${encodeURIComponent(slug)}/mapa`,
+  );
   return mapa.dados;
 }
