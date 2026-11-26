@@ -2,19 +2,24 @@ import { MapaMultiverso } from "../../../components/mapa/MapaMultiverso";
 import { buscarEtapasDaTrilha, listarTrilhas } from "../../../services/trilhas";
 
 type MapaPageProps = {
-  searchParams: Promise<{ trilha?: string | string[] }>;
+  searchParams: Promise<{
+    trilha?: string | string[];
+    pagina?: string | string[];
+  }>;
 };
 
 export default async function MapaPage({ searchParams }: MapaPageProps) {
-  const { trilha } = await searchParams;
+  const { trilha, pagina } = await searchParams;
+  const numero = typeof pagina === "string" ? Number(pagina) : 1;
+  const paginaAtual = Number.isSafeInteger(numero) && numero > 0 ? numero : 1;
   const trilhas = await listarTrilhas().catch(() => null);
   const ativa =
     trilhas?.find((item) => item.slug === trilha) ??
     trilhas?.find((item) => item.slug === "curta") ??
     trilhas?.[0];
   
-  const etapas = ativa
-  ? await buscarEtapasDaTrilha(ativa.slug).catch(() => null)
+  const mapa = ativa
+  ? await buscarEtapasDaTrilha(ativa.slug, paginaAtual).catch(() => null)
   : null;
 
   return (
@@ -38,12 +43,48 @@ export default async function MapaPage({ searchParams }: MapaPageProps) {
             <button type="submit">Abrir trilha</button>
           </form>
 
-      {etapas === null && <p>Não foi possível carregar as obras.</p>}
-          {etapas?.length === 0 && <p>Nenhuma obra nesta trilha.</p>}
-          {etapas && etapas.length > 0 && (
-            <MapaMultiverso key={ativa.slug} etapas={etapas} />
+      {mapa === null && <p>Não foi possível carregar as obras.</p>}
+      {mapa?.totalPaginas === 0 && <p>Nenhuma obra nesta trilha.</p>}
+
+      {mapa && mapa.totalPaginas > 0 && (
+        <>
+          {mapa.dados.length > 0 ? (
+            <MapaMultiverso
+              key={`${ativa.slug}-${mapa.pagina}`}
+              etapas={mapa.dados}
+            />
+          ) : (
+            <p>Esta página não existe nesta trilha.</p>
           )}
+
+          <form action="/mapa" method="get" aria-label="Paginação do mapa">
+            <input type="hidden" name="trilha" value={ativa.slug} />
+
+            <button
+              type="submit"
+              name="pagina"
+              value={Math.min(mapa.pagina - 1, mapa.totalPaginas)}
+              disabled={mapa.pagina <= 1}
+            >
+              Anterior
+            </button>
+
+            {mapa.pagina <= mapa.totalPaginas && (
+              <span> Página {mapa.pagina} de {mapa.totalPaginas} </span>
+            )}
+
+            <button
+              type="submit"
+              name="pagina"
+              value={mapa.pagina + 1}
+              disabled={mapa.pagina >= mapa.totalPaginas}
+            >
+              Próximo
+            </button>
+          </form>
         </>
+      )}
+      </>
       )}
     </main>
   );

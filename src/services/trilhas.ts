@@ -14,7 +14,9 @@ type Trilha = {
 
 type Pagina<T> = {
   dados: T[];
+  pagina: number;
   totalPaginas: number;
+  
 };
 
 async function consultarPagina<T>(caminho: string): Promise<Pagina<T>> {
@@ -42,10 +44,8 @@ export async function listarTrilhas(): Promise<Trilha[]> {
   return trilhas;
 }
 
-export async function buscarEtapasDaTrilha(slug: string): Promise<EtapaMapa[]> {
-  
-    const mapa: RespostaMapa = await consultarPagina<EtapaMapa>(
-    `/explorar/trilhas/${encodeURIComponent(slug)}/mapa`,
+export async function buscarEtapasDaTrilha(slug: string, pagina: number) {
+  return consultarPagina<EtapaMapa>(
+    `/explorar/trilhas/${encodeURIComponent(slug)}/mapa?pagina=${pagina}&limite=5`,
   );
-  return mapa.dados;
 }
