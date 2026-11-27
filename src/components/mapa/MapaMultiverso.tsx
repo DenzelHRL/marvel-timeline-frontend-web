@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { EtapaMapa } from "../../services/trilhas";
 import { MarcadorObra } from "./MarcadorObra";
+import { PainelDetalheEtapa } from "./PainelDetalheEtapa";
 
 export function MapaMultiverso({ etapas }: { etapas: EtapaMapa[] }) {
   const [idSelecionado, setIdSelecionado] = useState<string | null>(null);
@@ -19,7 +20,7 @@ export function MapaMultiverso({ etapas }: { etapas: EtapaMapa[] }) {
         />
       ))}
 
-      {selecionada && <p>Obra selecionada: {selecionada.titulo}</p>}
+      {selecionada && <PainelDetalheEtapa etapa={selecionada} />}
     </div>
   );
 }

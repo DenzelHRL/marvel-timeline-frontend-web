@@ -1,6 +1,10 @@
 export type EtapaMapa = {
   id: string;
   titulo: string;
+  posicao: number;
+  prioridade: "PRINCIPAL" | "CONTEXTO";
+  resumoSemSpoiler: string;
+  justificativa: string | null;
 };
 
 type RespostaMapa = {
@@ -48,4 +52,4 @@ export async function buscarEtapasDaTrilha(slug: string, pagina: number) {
   return consultarPagina<EtapaMapa>(
     `/explorar/trilhas/${encodeURIComponent(slug)}/mapa?pagina=${pagina}&limite=5`,
   );
-}
+} 
