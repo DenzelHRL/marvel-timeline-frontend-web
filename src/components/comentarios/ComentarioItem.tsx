@@ -16,7 +16,7 @@ export function ComentarioItem  ({ texto, spoiler }: ComentarioItemProps)  {
                 <>
                     <p>
                         Comentário com spoiler. 
-                        <button onClick={() => setRevelado(true)}>Revelar</button>
+                        <button onClick={() => setRevelado(true)} type="button">Revelar</button>
                     </p>
                 </>
             ) : (
