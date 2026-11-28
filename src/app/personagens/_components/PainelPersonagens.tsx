@@ -1,0 +1,109 @@
+"use client";
+import { useState } from "react";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardTitle,
+} from "@/components/ui/card"
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "#components/ui/dialog";
+import ImagemPersonagem from "./ImagemPersonagem";
+
+type PersonagemPainel={
+    id: string;
+    nome: string;
+    descricao: string | null;
+    vinculo: boolean;
+    papel?: string;
+    descricaoParticipacao?: string | null;
+    presencaESpoiler?: boolean;
+};
+
+type PainelPersonagensProps = {
+    personagens: PersonagemPainel[];
+};
+
+function PainelPersonagens({personagens,}: PainelPersonagensProps){
+    // Avaliar qual método adotar pra essa bagaça
+    // const [cardSelecionado, setCardSelecionado] = useState<PersonagemPainel | null> (null);
+    const [personagemPopUpAtivado, setPersonagemSelecionado] = useState<PersonagemPainel | null> (null);
+
+    function listarPersonagens(){
+        const lista = personagens.map((p) => (
+            <li key={p.id}>
+                <Card className="personagem-card">
+                    <button type="button" className="personagem-card-botao" aria-label={`Ver detalhes de ${p.nome}`} onClick={() => setPersonagemSelecionado(p)}>
+                        <CardContent className="personagem-conteudo"> 
+                            <div className="personagens-texto">
+                                {ImagemPersonagem(p)}
+                                <CardTitle>{p.nome ? p.nome : "Nome não disponível"}</CardTitle>
+                                <CardDescription>{p.descricao ? p.descricao : "Nenhuma descrição disponível."}</CardDescription>
+                            </div>
+                            {p.vinculo ? (
+                                <span className="etiqueta-vinculo" aria-label="Personagem vinculado">Vinculado</span>
+                            ) : (
+                                <span className="etiqueta-vinculo" aria-label="Personagem não vinculado">Não Vinculado</span>
+                            )}
+                        </CardContent>
+                    </button>
+                </Card>
+            </li>
+        ))
+
+        if(lista.length === 0){
+            return(
+                <li><p className="nenhum-personagem">Nenhum personagem encontrado.</p></li>
+            );
+        }
+        
+        return(
+            lista
+        );
+    }
+
+    function popUpPersonagem(){
+        return(
+            <Dialog open={personagemPopUpAtivado !== null} onOpenChange={(aberto: any) => {
+                if(!aberto) setPersonagemSelecionado(null);
+            }}
+            >
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>
+                            {personagemPopUpAtivado?.nome}
+                        </DialogTitle>
+                        <DialogDescription>
+                            {personagemPopUpAtivado?.descricao ? personagemPopUpAtivado?.descricao : "Nenhuma descrição disponível."}
+                        </DialogDescription>
+                    </DialogHeader>
+                    {personagemPopUpAtivado?.vinculo ?(
+                        <>
+                            {personagemPopUpAtivado?.papel && (
+                                <p>Papel na Obra: {personagemPopUpAtivado.papel}</p>
+                            )}
+                            {personagemPopUpAtivado?.descricaoParticipacao ? (
+                                <p>Descrição da Participação: {personagemPopUpAtivado.descricaoParticipacao}</p>
+                            ) : (
+                                <p>Não há descrição disponível.</p>
+                            )}
+                        </>
+                    ): (
+                        <p>Este personagem não tem participação nesta obra.</p>
+                    )}
+                </DialogContent>
+            </Dialog>
+        );
+    }
+
+    return(
+        <section className="painel-personagens">
+            <h2>Personagens</h2>
+            <div className="personagens-container">
+                <ul>{listarPersonagens()}</ul>
+            </div>
+            {popUpPersonagem()}
+        </section>
+    );
+}
+
+export default PainelPersonagens;
