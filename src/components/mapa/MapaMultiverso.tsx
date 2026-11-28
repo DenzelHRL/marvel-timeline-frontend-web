@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { EtapaMapa } from "../../services/trilhas";
 import { MarcadorObra } from "./MarcadorObra";
 import { PainelDetalheEtapa } from "./PainelDetalheEtapa";
+import styles from "./mapa.module.css";
 
 export function MapaMultiverso({ etapas }: { etapas: EtapaMapa[] }) {
   const [idSelecionado, setIdSelecionado] = useState<string | null>(null);
@@ -11,16 +12,19 @@ export function MapaMultiverso({ etapas }: { etapas: EtapaMapa[] }) {
 
   return (
     <div>
+    <div className={styles.cartazes}>
       {etapas.map((etapa) => (
         <MarcadorObra
           key={etapa.id}
           titulo={etapa.titulo}
+          posicao={etapa.posicao}
           selecionado={etapa.id === idSelecionado}
           onSelecionar={() => setIdSelecionado(etapa.id)}
         />
       ))}
-
-      {selecionada && <PainelDetalheEtapa etapa={selecionada} />}
+    </div>
+    
+     {selecionada && <PainelDetalheEtapa etapa={selecionada} />}
     </div>
   );
 }
