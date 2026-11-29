@@ -14,13 +14,12 @@ export function ComentarioItem  ({ texto, spoiler }: ComentarioItemProps)  {
         <div>
             {oculto ? (
                 <>
-                    <p>
-                        Comentário com spoiler. 
-                        <button onClick={() => setRevelado(true)} type="button">Revelar</button>
+                    <p className="comentario-spoiler">
+                        <button className="botao-revelar" onClick={() => setRevelado(true)} type="button">REVELAR SPOILER</button>
                     </p>
                 </>
             ) : (
-                <p>{texto}</p>
+                <p className="comentario-texto">{texto}</p>
             )}
         </div>
     );

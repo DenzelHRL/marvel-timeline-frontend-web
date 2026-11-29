@@ -18,12 +18,14 @@ export function PainelComentarios({ comentarios }: PainelComentariosProps) {
 
     return (
         <>
-            <div>
+            <div className="quantidade-comentarios">
                 {comentarios.length} resultado(s)
             </div>
             <div>
                 {comentarios.map((c) => (
-                    <ComentarioItem key={c.id} texto={c.texto} spoiler={c.spoiler} />
+                    <div className="card-comentario">
+                        <ComentarioItem key={c.id} texto={c.texto} spoiler={c.spoiler} />
+                    </div>
                 ))}
             </div>
         </>
