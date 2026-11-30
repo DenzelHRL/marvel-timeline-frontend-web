@@ -11,7 +11,7 @@ export function ComentarioItem  ({ texto, spoiler }: ComentarioItemProps)  {
     const [revelado, setRevelado] = useState(false);
     const oculto = spoiler && !revelado;
     return (
-        <div>
+        <div className={oculto ? "card-comentario card-spoiler" : "card-comentario"}>
             {spoiler && <SeloSpoiler />}
             {oculto ? (
                 <>
