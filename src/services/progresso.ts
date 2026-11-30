@@ -82,3 +82,19 @@ export async function listarObrasConcluidas(token: string): Promise<string[]> {
 
   return [...obrasConcluidas];
 }
+
+export async function desmarcarObraComoVista(
+  obraId: string,
+  token: string,
+): Promise<void> {
+  const caminho = `/usuarios/me/progresso/${encodeURIComponent(obraId)}`;
+
+  const resposta = await fetch(new URL(caminho, origem), {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  if (!resposta.ok && resposta.status !== 404) {
+    throw new Error(`Erro ao desmarcar a obra. HTTP ${resposta.status}`);
+  }
+}

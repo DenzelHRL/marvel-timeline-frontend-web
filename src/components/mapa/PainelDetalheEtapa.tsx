@@ -1,11 +1,12 @@
 "use client";
 
 import { useActionState } from "react";
-import { marcarComoVistaAction } from "../../app/(interno)/mapa/actions";
+import { marcarComoVistaAction, desmarcarComoVistaAction } from "../../app/(interno)/mapa/actions";
 import type { EtapaMapa } from "../../services/trilhas";
 
 export function PainelDetalheEtapa({ etapa, vista, }: { etapa: EtapaMapa; vista:boolean | null; }) {
   const [erro, acao, salvando] = useActionState(marcarComoVistaAction, null);
+  const [erroDesmarcar, acaoDesmarcar, desmarcando] = useActionState(desmarcarComoVistaAction, null);
   const categoria =
     etapa.prioridade === "PRINCIPAL" ? "Obra principal" : "Obra de contexto";
 
@@ -16,7 +17,21 @@ export function PainelDetalheEtapa({ etapa, vista, }: { etapa: EtapaMapa; vista:
       <p>{etapa.resumoSemSpoiler}</p>
 
       {etapa.justificativa && <p>{etapa.justificativa}</p>}
-      {vista === true && <p>Já visto</p>}
+      {vista === true && (
+        <>
+          <p>Já visto</p>
+
+          <form action={acaoDesmarcar}>
+            <input type="hidden" name="obraId" value={etapa.obraId} />
+
+            <button type="submit" disabled={desmarcando}>
+              {desmarcando ? "Desmarcando..." : "Desmarcar"}
+            </button>
+
+            {erroDesmarcar && <p role="alert">{erroDesmarcar}</p>}
+          </form>
+        </>
+      )}
       {vista === false && (
       <form action={acao}>
         <input type="hidden" name="obraId" value={etapa.obraId} />
