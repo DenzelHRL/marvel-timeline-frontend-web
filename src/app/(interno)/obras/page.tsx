@@ -1,3 +1,7 @@
+"use client";
+
+import { useState } from "react";
+
 type Obra = {
   id: string;
   slug: string;
@@ -30,26 +34,69 @@ const obras: Obra[] = [
 ];
 
 export default function ObrasPage() {
+  const [tipo, setTipo] = useState("");
+  const [ano, setAno] = useState("");
+
+  const filtradas = obras.filter((item) => {
+    if (tipo && item.tipo !== tipo) return false;
+    if (ano && String(item.anoLancamento) !== ano.trim()) return false;
+    return true;
+  });
+
+  function limpar() {
+    setTipo("");
+    setAno("");
+  }
+
   return (
     <main>
       <h1>Catalogo de obras</h1>
 
-      <ul>
-        {obras.map((obra) => (
-          <li key={obra.id}>
-            {obra.imagemUrl ? (
-              <img src={obra.imagemUrl} alt={obra.titulo} />
-            ) : (
-              <p>Sem imagem</p>
-            )}
-            <h2>{obra.titulo}</h2>
-            <p>
-              {obra.tipo} - {obra.anoLancamento}
-            </p>
-            <p>{obra.resumoSemSpoiler}</p>
-          </li>
-        ))}
-      </ul>
+      <div>
+        <label>
+          Tipo
+          <select value={tipo} onChange={(e) => setTipo(e.target.value)}>
+            <option value="">Todos</option>
+            <option value="FILME">Filme</option>
+            <option value="TEMPORADA">Temporada</option>
+          </select>
+        </label>
+
+        <label>
+          Ano
+          <input
+            type="number"
+            placeholder="ex: 2008"
+            value={ano}
+            onChange={(e) => setAno(e.target.value)}
+          />
+        </label>
+
+        <button type="button" onClick={limpar}>
+          Limpar
+        </button>
+      </div>
+
+      {filtradas.length === 0 ? (
+        <p>Nenhuma obra encontrada.</p>
+      ) : (
+        <ul>
+          {filtradas.map((obra) => (
+            <li key={obra.id}>
+              {obra.imagemUrl ? (
+                <img src={obra.imagemUrl} alt={obra.titulo} />
+              ) : (
+                <p>Sem imagem</p>
+              )}
+              <h2>{obra.titulo}</h2>
+              <p>
+                {obra.tipo} - {obra.anoLancamento}
+              </p>
+              <p>{obra.resumoSemSpoiler}</p>
+            </li>
+          ))}
+        </ul>
+      )}
     </main>
   );
 }
