@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { DataTable, type Coluna } from "@/components/DataTable";
 
 type ObraLinha = {
@@ -43,12 +44,27 @@ const obrasExemplo: ObraLinha[] = [
 ];
 
 export default function GestaoObrasPage() {
+  const [obras, setObras] = useState(obrasExemplo);
   const [pagina, setPagina] = useState(1);
+  const [obraParaArquivar, setObraParaArquivar] = useState<ObraLinha | null>(null);
   const limite = 2;
-  const totalPaginas = Math.ceil(obrasExemplo.length / limite);
+  const totalPaginas = Math.ceil(obras.length / limite);
 
   const inicio = (pagina - 1) * limite;
-  const linhas = obrasExemplo.slice(inicio, inicio + limite);
+  const linhas = obras.slice(inicio, inicio + limite);
+
+  function confirmarArquivamento() {
+    if (!obraParaArquivar) return;
+
+    setObras((atual) =>
+      atual.map((item) =>
+        item.id === obraParaArquivar.id
+          ? { ...item, status: "ARQUIVADA" }
+          : item
+      )
+    );
+    setObraParaArquivar(null);
+  }
 
   return (
     <main>
@@ -60,6 +76,24 @@ export default function GestaoObrasPage() {
         pagina={pagina}
         totalPaginas={totalPaginas}
         onMudarPagina={setPagina}
+        renderAcoes={(item) => (
+          <button
+            type="button"
+            disabled={item.status === "ARQUIVADA"}
+            onClick={() => setObraParaArquivar(item)}
+          >
+            Arquivar
+          </button>
+        )}
+      />
+
+      <ConfirmDialog
+        aberto={obraParaArquivar !== null}
+        titulo="Arquivar obra"
+        mensagem={`Deseja arquivar "${obraParaArquivar?.titulo ?? ""}"?`}
+        textoConfirmar="Arquivar"
+        onCancelar={() => setObraParaArquivar(null)}
+        onConfirmar={confirmarArquivamento}
       />
     </main>
   );
