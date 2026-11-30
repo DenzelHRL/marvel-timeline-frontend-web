@@ -21,31 +21,38 @@ type PersonagemPainel={
 
 type PainelPersonagensProps = {
     personagens: PersonagemPainel[];
+    obraSelecionada: boolean;
+    aoSelecionarPersonagem: (id: string) => void;
 };
 
-function PainelPersonagens({personagens,}: PainelPersonagensProps){
-    // Avaliar qual método adotar pra essa bagaça
-    // const [cardSelecionado, setCardSelecionado] = useState<PersonagemPainel | null> (null);
+function PainelPersonagens({personagens, obraSelecionada, aoSelecionarPersonagem}: PainelPersonagensProps){
+    const [cardSelecionado, setCardSelecionado] = useState<PersonagemPainel | null> (null);
     const [personagemPopUpAtivado, setPersonagemSelecionado] = useState<PersonagemPainel | null> (null);
 
     function listarPersonagens(){
         const lista = personagens.map((p) => (
             <li key={p.id}>
                 <Card className="personagem-card">
-                    <button type="button" className="personagem-card-botao" aria-label={`Ver detalhes de ${p.nome}`} onClick={() => setPersonagemSelecionado(p)}>
+                    <button type="button" className="personagem-card-botao" aria-label={`Ver detalhes de ${p.nome}`} aria-pressed={cardSelecionado?.id === p.id} onClick={() => {
+                        setCardSelecionado(p); aoSelecionarPersonagem(p.id)}} onDoubleClick={() => setPersonagemSelecionado(p)}>
                         <CardContent className="personagem-conteudo"> 
                             <div className="personagens-texto">
-                                {ImagemPersonagem(p)}
+                                <ImagemPersonagem id={p.id} nome={p.nome}/>
                                 <CardTitle>{p.nome ? p.nome : "Nome não disponível"}</CardTitle>
                                 <CardDescription>{p.descricao ? p.descricao : "Nenhuma descrição disponível."}</CardDescription>
                             </div>
-                            {p.vinculo ? (
+                            {obraSelecionada && (p.vinculo ? (
                                 <span className="etiqueta-vinculo" aria-label="Personagem vinculado">Vinculado</span>
                             ) : (
                                 <span className="etiqueta-vinculo" aria-label="Personagem não vinculado">Não Vinculado</span>
-                            )}
+                            ))}
                         </CardContent>
                     </button>
+                    {cardSelecionado?.id === p.id && !personagemPopUpAtivado?.id && (
+                        <button type="button" onClick={() => setPersonagemSelecionado(p)}>
+                            Ver Detalhes de {p.nome}
+                        </button>
+                    )}
                 </Card>
             </li>
         ))
@@ -76,7 +83,7 @@ function PainelPersonagens({personagens,}: PainelPersonagensProps){
                             {personagemPopUpAtivado?.descricao ? personagemPopUpAtivado?.descricao : "Nenhuma descrição disponível."}
                         </DialogDescription>
                     </DialogHeader>
-                    {personagemPopUpAtivado?.vinculo ?(
+                    {obraSelecionada && (personagemPopUpAtivado?.vinculo ?(
                         <>
                             {personagemPopUpAtivado?.papel && (
                                 <p>Papel na Obra: {personagemPopUpAtivado.papel}</p>
@@ -89,7 +96,7 @@ function PainelPersonagens({personagens,}: PainelPersonagensProps){
                         </>
                     ): (
                         <p>Este personagem não tem participação nesta obra.</p>
-                    )}
+                    ))}
                 </DialogContent>
             </Dialog>
         );

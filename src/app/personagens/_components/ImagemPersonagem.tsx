@@ -1,46 +1,34 @@
-type PersonagemPainel={
+import { useEffect, useState } from "react";
+
+type ImgProp={
     id: string;
     nome: string;
-    descricao: string | null;
-    vinculo: boolean;
-    papel?: string;
-    descricaoParticipacao?: string | null;
-    presencaESpoiler?: boolean;
-};
+}
 
+const imagemPadrao = "/imagens/nao-encontrado.png";
+const formatosPermitidos = ["jpg", "png", "jpeg", "webp"];
 
-function ImagemPersonagem(p: PersonagemPainel){
-    const imagemPadrao = "/imagens/nao-encontrado.png";
-    const formatosPermitidos = ["jpg", "png", "jpeg", "webp"];
+function ImagemPersonagem({id, nome}: ImgProp){
+    const [indiceFormato, setIndiceFormato] = useState(0);
+    const[imgMontada, setMontada] = useState(false);
+    
+    const caminhoImg = id && indiceFormato < formatosPermitidos.length ? `/imagens/${id}.${formatosPermitidos[indiceFormato]}` : imagemPadrao;
 
-    if(!p.id){
-        console.log("ID do personagem não encontrado: ", p.nome);
-        return(
-            <img src={imagemPadrao} alt="Imagem não encontrada" className="personagem-imagem" />
-        );
+    useEffect(() => {
+        setMontada(true);
+    }, []);
+
+    if(!imgMontada) {
+        return null;
     }
-
-    let indiceFormato= 0;
-
-    function tratarErroImagem(e: React.SyntheticEvent<HTMLImageElement>){
-        indiceFormato++;
-
-        if(indiceFormato < formatosPermitidos.length){
-            e.currentTarget.src = `/imagens/${p.id}.${formatosPermitidos[indiceFormato]}`;
-        } else{
-            e.currentTarget.onerror = null;
-            e.currentTarget.src = imagemPadrao;
-        }
+    
+    function tentarProxima(){
+        setIndiceFormato((i) => Math.min(i+1, formatosPermitidos.length));
     }
 
     return(
-        <img src={`/imagens/${p.id}.${formatosPermitidos[0]}`}
-            alt={p.nome}
-            className="personagem-imagem"
-            onError={tratarErroImagem}
-
-        />
-    );
+        <img src={caminhoImg} alt={nome} className="personagem-imagem" onError={tentarProxima}/>
+    )
 }
 
 export default ImagemPersonagem;

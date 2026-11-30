@@ -51,19 +51,19 @@ function FiltrosPersonagens({ nome, obraSlug, obraSelecionada, vinculo, obras ,a
         <div className="filtros-personagens">
             <h3 className="filtros-titulo">Filtros</h3>
             <section className="busca-personagens" aria-label="Buscar personagem pelo nome">
-                <label htmlFor="buscar-personagem">
+                <label>
                     Buscar personagem
                     {buscarPersonagem()}
                 </label>
             </section>
             <section className="filtro-por-obra" aria-label="Filtrar personagens por obra">
-                <label htmlFor="filtrar-por-obra">
+                <label>
                     Filtrar por obra
                     {filtrarPorObra()}
                 </label>
             </section>
             <section className="filtro-por-vinculo" aria-label="Filtrar personagens por vínculo">
-                <label htmlFor="filtrar-por-vinculo">
+                <label>
                     Filtrar por vínculo
                     {filtrarPorVinculo()}
                 </label>
