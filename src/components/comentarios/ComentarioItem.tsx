@@ -1,5 +1,5 @@
 "use client"
-
+import SeloSpoiler from "./SeloSpoiler";
 import { useState } from "react";
 
 type ComentarioItemProps = {
@@ -12,11 +12,12 @@ export function ComentarioItem  ({ texto, spoiler }: ComentarioItemProps)  {
     const oculto = spoiler && !revelado;
     return (
         <div>
+            {spoiler && <SeloSpoiler />}
             {oculto ? (
                 <>
-                    <p className="comentario-spoiler">
+                    <span className="comentario-spoiler">
                         <button className="botao-revelar" onClick={() => setRevelado(true)} type="button">REVELAR SPOILER</button>
-                    </p>
+                    </span> 
                 </>
             ) : (
                 <p className="comentario-texto">{texto}</p>

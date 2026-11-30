@@ -53,4 +53,15 @@
     align-items: center;
     text-align: center;
     display: flex;
+    margin-bottom: 16px;
+}
+
+.selo-spoiler {
+    display: inline-block;
+    border: 1px solid #c5cb83;
+    border-radius: 10px;
+    color: #c5cb83;
+    padding: 2px 10px;
+    font-size: 12px;
+    font-weight: 600;
 }
