@@ -5,6 +5,8 @@ export type EtapaMapa = {
   prioridade: "PRINCIPAL" | "CONTEXTO";
   resumoSemSpoiler: string;
   justificativa: string | null;
+  obraId: string;
+  obraSlug: string;
 };
 
 type RespostaMapa = {

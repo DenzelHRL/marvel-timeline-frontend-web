@@ -1,5 +1,7 @@
 import { MapaMultiverso } from "../../../components/mapa/MapaMultiverso";
 import { buscarEtapasDaTrilha, listarTrilhas } from "../../../services/trilhas";
+import { BarraProgresso } from "../../../components/mapa/BarraProgresso";
+import { buscarResumoProgresso } from "../../../services/progresso";
 
 type MapaPageProps = {
   searchParams: Promise<{
@@ -20,6 +22,15 @@ export default async function MapaPage({ searchParams }: MapaPageProps) {
   
   const mapa = ativa
   ? await buscarEtapasDaTrilha(ativa.slug, paginaAtual).catch(() => null)
+  : null;
+  
+  const tokenDeTeste =
+  process.env.NODE_ENV === "development"
+    ? process.env.MARVEL_DEV_ACCESS_TOKEN
+    : undefined;
+
+  const progresso = ativa && tokenDeTeste
+  ? await buscarResumoProgresso(ativa.slug, tokenDeTeste).catch(() => null)
   : null;
 
   return (
@@ -42,6 +53,10 @@ export default async function MapaPage({ searchParams }: MapaPageProps) {
             </select>
             <button type="submit">Abrir trilha</button>
           </form>
+          {progresso && <BarraProgresso {...progresso} />}
+          {tokenDeTeste && !progresso && (
+            <p>Não foi possível carregar seu progresso.</p>
+          )}
 
       {mapa === null && <p>Não foi possível carregar as obras.</p>}
       {mapa?.totalPaginas === 0 && <p>Nenhuma obra nesta trilha.</p>}
