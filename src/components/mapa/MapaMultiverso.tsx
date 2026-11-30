@@ -24,7 +24,7 @@ export function MapaMultiverso({ etapas }: { etapas: EtapaMapa[] }) {
       ))}
     </div>
     
-     {selecionada && <PainelDetalheEtapa etapa={selecionada} />}
+     {selecionada && (<PainelDetalheEtapa key={selecionada.id} etapa={selecionada} />)}
     </div>
   );
 }
