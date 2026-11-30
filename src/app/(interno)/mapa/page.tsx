@@ -1,7 +1,7 @@
 import { MapaMultiverso } from "../../../components/mapa/MapaMultiverso";
 import { buscarEtapasDaTrilha, listarTrilhas } from "../../../services/trilhas";
 import { BarraProgresso } from "../../../components/mapa/BarraProgresso";
-import { buscarResumoProgresso } from "../../../services/progresso";
+import { buscarResumoProgresso, listarObrasConcluidas } from "../../../services/progresso";
 
 type MapaPageProps = {
   searchParams: Promise<{
@@ -29,9 +29,12 @@ export default async function MapaPage({ searchParams }: MapaPageProps) {
     ? process.env.MARVEL_DEV_ACCESS_TOKEN
     : undefined;
 
-  const progresso = ativa && tokenDeTeste
-  ? await buscarResumoProgresso(ativa.slug, tokenDeTeste).catch(() => null)
-  : null;
+  const [progresso, obrasConcluidas] = ativa && tokenDeTeste
+  ? await Promise.all([
+      buscarResumoProgresso(ativa.slug, tokenDeTeste).catch(() => null),
+      listarObrasConcluidas(tokenDeTeste).catch(() => null),
+    ])
+  : [null, null];
 
   return (
     <main>
@@ -67,6 +70,7 @@ export default async function MapaPage({ searchParams }: MapaPageProps) {
             <MapaMultiverso
               key={`${ativa.slug}-${mapa.pagina}`}
               etapas={mapa.dados}
+              obrasConcluidas={obrasConcluidas}
             />
           ) : (
             <p>Esta página não existe nesta trilha.</p>

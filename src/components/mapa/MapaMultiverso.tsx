@@ -6,7 +6,7 @@ import { MarcadorObra } from "./MarcadorObra";
 import { PainelDetalheEtapa } from "./PainelDetalheEtapa";
 import styles from "./mapa.module.css";
 
-export function MapaMultiverso({ etapas }: { etapas: EtapaMapa[] }) {
+export function MapaMultiverso({ etapas, obrasConcluidas, }: { etapas: EtapaMapa[]; obrasConcluidas: string[] | null; }) {
   const [idSelecionado, setIdSelecionado] = useState<string | null>(null);
   const selecionada = etapas.find((etapa) => etapa.id === idSelecionado);
 
@@ -24,7 +24,8 @@ export function MapaMultiverso({ etapas }: { etapas: EtapaMapa[] }) {
       ))}
     </div>
     
-     {selecionada && (<PainelDetalheEtapa key={selecionada.id} etapa={selecionada} />)}
+     {selecionada && (<PainelDetalheEtapa key={selecionada.id} etapa={selecionada}
+     vista={obrasConcluidas?.includes(selecionada.obraId) ?? null}/>)}
     </div>
   );
 }

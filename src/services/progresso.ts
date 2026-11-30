@@ -10,7 +10,6 @@ export async function buscarResumoProgresso(
   slug: string,
   token: string,
 ): Promise<ResumoProgresso> {
-  const origem = process.env.MARVEL_API_URL ?? "http://localhost:3000";
   const caminho = `/usuarios/me/trilhas/${encodeURIComponent(slug)}/progresso`;
 
   const resposta = await fetch(new URL(caminho, origem), {
@@ -43,4 +42,43 @@ export async function marcarObraComoVista(
   if (!resposta.ok) {
     throw new Error(`Erro ao marcar a obra como vista. HTTP ${resposta.status}`);
   }
+}
+
+type PaginaObrasConcluidas = {
+  dados: { obraId: string }[];
+  meta: { totalPaginas: number };
+};
+
+export async function listarObrasConcluidas(token: string): Promise<string[]> {
+  const obrasConcluidas = new Set<string>();
+  let pagina = 1;
+  let totalPaginas: number;
+
+  do {
+    const url = new URL("/usuarios/me/progresso", origem);
+    url.search = new URLSearchParams({
+      status: "CONCLUIDO",
+      pagina: String(pagina),
+      limite: "50",
+    }).toString();
+
+    const resposta = await fetch(url, {
+      cache: "no-store",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+
+    if (!resposta.ok) {
+      throw new Error(`Erro ao consultar obras concluídas. HTTP ${resposta.status}`);
+    }
+
+    const { dados, meta }: PaginaObrasConcluidas = await resposta.json();
+    for (const { obraId } of dados) {
+      obrasConcluidas.add(obraId);
+    }
+
+    totalPaginas = meta.totalPaginas;
+    pagina += 1;
+  } while (pagina <= totalPaginas);
+
+  return [...obrasConcluidas];
 }

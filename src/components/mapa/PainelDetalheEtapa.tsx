@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { marcarComoVistaAction } from "../../app/(interno)/mapa/actions";
 import type { EtapaMapa } from "../../services/trilhas";
 
-export function PainelDetalheEtapa({ etapa }: { etapa: EtapaMapa }) {
+export function PainelDetalheEtapa({ etapa, vista, }: { etapa: EtapaMapa; vista:boolean | null; }) {
   const [erro, acao, salvando] = useActionState(marcarComoVistaAction, null);
   const categoria =
     etapa.prioridade === "PRINCIPAL" ? "Obra principal" : "Obra de contexto";
@@ -16,7 +16,8 @@ export function PainelDetalheEtapa({ etapa }: { etapa: EtapaMapa }) {
       <p>{etapa.resumoSemSpoiler}</p>
 
       {etapa.justificativa && <p>{etapa.justificativa}</p>}
-      {process.env.NODE_ENV === "development" && (
+      {vista === true && <p>Já visto</p>}
+      {vista === false && (
       <form action={acao}>
         <input type="hidden" name="obraId" value={etapa.obraId} />
 
