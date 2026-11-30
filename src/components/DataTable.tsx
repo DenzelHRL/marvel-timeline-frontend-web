@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import styles from "./DataTable.module.css";
 
 export type Coluna<T> = {
   key: keyof T & string;
@@ -25,11 +26,11 @@ export function DataTable<T extends { id: string }>({
   renderAcoes,
 }: DataTableProps<T>) {
   return (
-    <div>
+    <div className={styles.caixa}>
       {data.length === 0 ? (
-        <p>Nenhum registro encontrado.</p>
+        <p className={styles.vazio}>Nenhum registro encontrado.</p>
       ) : (
-        <table>
+        <table className={styles.tabela}>
           <thead>
             <tr>
               {columns.map((col) => (
@@ -51,9 +52,10 @@ export function DataTable<T extends { id: string }>({
         </table>
       )}
 
-      <div>
+      <div className={styles.paginacao}>
         <button
           type="button"
+          className={styles.botao}
           onClick={() => onMudarPagina(pagina - 1)}
           disabled={pagina <= 1}
         >
@@ -61,12 +63,12 @@ export function DataTable<T extends { id: string }>({
         </button>
 
         <span>
-          {" "}
-          Pagina {pagina} de {totalPaginas || 1}{" "}
+          Pagina {pagina} de {totalPaginas || 1}
         </span>
 
         <button
           type="button"
+          className={styles.botao}
           onClick={() => onMudarPagina(pagina + 1)}
           disabled={pagina >= totalPaginas}
         >
