@@ -1,3 +1,5 @@
+const origem = process.env.MARVEL_API_URL ?? "http://localhost:3000";
+
 export type EtapaMapa = {
   id: string;
   titulo: string;
@@ -27,7 +29,7 @@ type Pagina<T> = {
 };
 
 async function consultarPagina<T>(caminho: string): Promise<Pagina<T>> {
-  const origem = process.env.MARVEL_API_URL ?? "http://localhost:3000";
+  
   const resposta = await fetch(new URL(caminho, origem), { cache: "no-store" });
 
   if (!resposta.ok) {
@@ -56,3 +58,78 @@ export async function buscarEtapasDaTrilha(slug: string, pagina: number) {
     `/explorar/trilhas/${encodeURIComponent(slug)}/mapa?pagina=${pagina}&limite=5`,
   );
 } 
+
+type DadosNovaTrilha = {
+  nome: string;
+  slug: string;
+  descricao: string;
+};
+
+type TrilhaCriada = DadosNovaTrilha & {
+  id: string;
+  status: "RASCUNHO";
+};
+
+export async function criarTrilha(
+  dados: DadosNovaTrilha,
+  token: string,
+): Promise<TrilhaCriada> {
+  const resposta = await fetch(new URL("/trilhas", origem), {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(dados),
+  });
+
+  if (resposta.status === 409) {
+    throw new Error("Já existe uma trilha com esse slug.");
+  }
+
+  if (!resposta.ok) {
+    throw new Error(`Erro ao criar a trilha. HTTP ${resposta.status}`);
+  }
+
+  return resposta.json();
+}
+
+type DadosNovaEtapa = {
+  obraId: string;
+  posicao: number;
+  prioridade: EtapaMapa["prioridade"];
+  justificativa?: string | null;
+};
+
+type EtapaCriada = {
+  id: string;
+  obraId: string;
+  posicao: number;
+};
+
+export async function adicionarEtapa(
+  trilhaId: string,
+  dados: DadosNovaEtapa,
+  token: string,
+): Promise<EtapaCriada> {
+  const caminho = `/trilhas/${encodeURIComponent(trilhaId)}/etapas`;
+
+  const resposta = await fetch(new URL(caminho, origem), {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(dados),
+  });
+
+  if (resposta.status === 409) {
+    throw new Error("Essa obra já está vinculada à trilha.");
+  }
+
+  if (!resposta.ok) {
+    throw new Error(`Erro ao adicionar a obra. HTTP ${resposta.status}`);
+  }
+
+  return resposta.json();
+}

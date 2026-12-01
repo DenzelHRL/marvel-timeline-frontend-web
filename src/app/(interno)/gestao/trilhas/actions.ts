@@ -1,0 +1,110 @@
+"use server";
+
+import { criarTrilha,  adicionarEtapa } from "../../../../services/trilhas";
+
+function obterTokenDeTeste() {
+  return process.env.NODE_ENV === "development"
+    ? process.env.MARVEL_DEV_ACCESS_TOKEN
+    : undefined;
+}
+
+
+type EstadoCriacao =
+  | { erro: string }
+  | { trilha: Awaited<ReturnType<typeof criarTrilha>> }
+  | null;
+
+export async function criarTrilhaAction(
+  _estadoAnterior: EstadoCriacao,
+  dados: FormData,
+): Promise<EstadoCriacao> {
+  const nome = dados.get("nome");
+  const slug = dados.get("slug");
+  const descricao = dados.get("descricao");
+
+  if (
+    typeof nome !== "string" || !nome.trim() ||
+    typeof slug !== "string" || !slug.trim() ||
+    typeof descricao !== "string" || !descricao.trim()
+  ) {
+    return { erro: "Preencha o nome, o slug e a descrição." };
+  }
+
+  const token =
+    process.env.NODE_ENV === "development"
+      ? process.env.MARVEL_DEV_ACCESS_TOKEN
+      : undefined;
+
+  if (!token) {
+    return { erro: "Token de teste indisponível." };
+  }
+
+  try {
+    const trilha = await criarTrilha(
+      { nome: nome.trim(), slug: slug.trim(), descricao: descricao.trim() },
+      token,
+    );
+    return { trilha };
+  } catch (erro) {
+    return {
+      erro: erro instanceof Error ? erro.message : "Não foi possível criar a trilha.",
+    };
+  }
+}
+
+type EstadoEtapa =
+  | { erro: string }
+  | { etapa: Awaited<ReturnType<typeof adicionarEtapa>> }
+  | null;
+
+export async function adicionarEtapaAction(
+  _estadoAnterior: EstadoEtapa,
+  dados: FormData,
+): Promise<EstadoEtapa> {
+  const trilhaId = dados.get("trilhaId");
+  const obraId = dados.get("obraId");
+  const posicao = Number(dados.get("posicao"));
+  const prioridade = dados.get("prioridade");
+  const justificativa = dados.get("justificativa");
+
+  if (
+    typeof trilhaId !== "string" || !trilhaId.trim() ||
+    typeof obraId !== "string" || !obraId.trim()
+  ) {
+    return { erro: "Selecione a trilha e a obra." };
+  }
+
+  if (!Number.isSafeInteger(posicao) || posicao < 1) {
+    return { erro: "Informe uma posição inteira a partir de 1." };
+  }
+
+  if (prioridade !== "PRINCIPAL" && prioridade !== "CONTEXTO") {
+    return { erro: "Selecione uma prioridade." };
+  }
+
+  const token = obterTokenDeTeste();
+
+  if (!token) {
+    return { erro: "Token de teste indisponível." };
+  }
+
+  try {
+    const etapa = await adicionarEtapa(
+      trilhaId.trim(),
+      {
+        obraId: obraId.trim(),
+        posicao,
+        prioridade,
+        justificativa:
+          typeof justificativa === "string" ? justificativa.trim() || null : null,
+      },
+      token,
+    );
+
+    return { etapa };
+  } catch (erro) {
+    return {
+      erro: erro instanceof Error ? erro.message : "Não foi possível adicionar a obra.",
+    };
+  }
+}
