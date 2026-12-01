@@ -24,7 +24,10 @@ export function MarcadorObra({
       onClick={onSelecionar}
       className={styles.cartaz}
     >
-      <span>{posicao} - </span>
+      <span>
+        {posicao}
+        {selecionado && <span aria-hidden="true"> 🚀</span>}
+      </span>
        {imagemUrl && imagemUrl !== imagemComErro ? (
         <img
           src={imagemUrl}
