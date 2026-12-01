@@ -3,23 +3,17 @@ import { useState } from "react";
 import PainelPersonagens from "./_components/PainelPersonagens";
 import FiltrosPersonagens from "./_components/FiltrosPersonagens";
 import PainelParticipacaoObra from "./_components/PainelParticipacaoObra";
-
+import { usePersonagens } from "./_hooks/usePersonagens";
 type FiltroVinculo = "todos" | "vinculado" | "sem-vinculo";
 type ObraSlug = (typeof OBRAS)[number]["slug"];
 
+// Por enquanto vai ficar mockado msm 👌
 const OBRAS = [
   { slug: "os-vingadores", titulo: "Os Vingadores (2012)" },
   { slug: "vingadores-guerra-infinita", titulo: "Vingadores: Guerra Infinita" },
   { slug: "thor", titulo: "Thor (2011)" },
 ];
 
-const PERSONAGENS = [
-  { id: "tony-stark", nome: "Tony Stark", descricao: "Homem de Ferro", vinculo: true, obras: ["os-vingadores", "vingadores-guerra-infinita"]},
-  { id: "thor", nome: "Thor", descricao: "Deus do Trovão", vinculo: false, obras: ["thor", "os-vingadores"]},
-  {
-    id: "steve-rogers", nome: "Steve Rogers", descricao: "Capitão América", vinculo: true, obras: ["os-vingadores"], papel: "PROTAGONISTA", descricaoParticipacao:"Steve lidera os Vingadores na defesa de Nova York.",
-  }
-]; 
 const DADOS_DAS_OBRAS = {
   "os-vingadores": {
     titulo: "Os Vingadores",
@@ -55,9 +49,13 @@ const DADOS_DAS_OBRAS = {
 
 export default function PaginaPersonagens() {
   const [nome, setNome]= useState("");
+  const [pagina, setPag] = useState(1);
+
   const[obraSlug, setObraSlug] = useState<ObraSlug | "">("");
   const[vinculo, setVinculo] = useState<FiltroVinculo>("todos");
   const [personagemSelecionadoId, setPersonagemSelecionadoId] = useState<string | null>(null);
+
+  const {resultado, carregando, erro} = usePersonagens(nome, pagina);
   
   function alterarObra(novoSlug: string){
     setObraSlug(novoSlug);
@@ -67,6 +65,7 @@ export default function PaginaPersonagens() {
       setVinculo("todos");
     }
   }
+  
   function alterarVinculo(novoVinculo: FiltroVinculo){
     if(!obraSlug) return;
     setPersonagemSelecionadoId(null);
@@ -74,12 +73,25 @@ export default function PaginaPersonagens() {
     setVinculo(novoVinculo);
   }
 
+  function alterarNome(novoNome: string){
+    setNome(novoNome);
+    setPag(1);
+  }
+
+  const personagensPainel = (resultado?.itens ?? []).map((p) =>({
+    id: p.id,
+    slug: p.slug,
+    nome: p.nome,
+    descricao: p.descricaoPublica,
+    vinculo: obraSlug !== "",
+  }));
+
   function filtrarPersonagens(){
     const termoBusca = nome.trim().toLocaleLowerCase("pt-BR");
-    const correspondeAoNome = PERSONAGENS.filter((p) => p.nome.toLocaleLowerCase("pt-BR").includes(termoBusca))
+    const correspondeAoNome = personagensPainel.filter((p) => p.nome.toLocaleLowerCase("pt-BR").includes(termoBusca))
     
     const temVinculoNaObra = correspondeAoNome.map((p) =>{
-      const vinculado = obraSlug !== "" && p.obras.includes(obraSlug);
+      const vinculado = p.vinculo;
       
       return {...p, vinculo: vinculado}
     });
@@ -91,9 +103,9 @@ export default function PaginaPersonagens() {
 
   const personagensFiltrados = filtrarPersonagens()
 
-  const personagemSelecionado = PERSONAGENS.find((p) => p.id === personagemSelecionadoId);
-  const primeiraObraPersonagem= personagemSelecionado?.obras[0];
-  const personagemParticipa= obraSlug!== "" && personagemSelecionado?.obras.includes(obraSlug);
+  const personagemSelecionado = personagensPainel.find((p) => p.slug === personagemSelecionadoId);
+  const primeiraObraPersonagem= OBRAS.find((o) => o.slug === personagemSelecionado?.slug[0]);
+  const personagemParticipa= obraSlug!== "" && personagemSelecionado?.vinculo;
 
   const slugExibir = personagemParticipa ? obraSlug : primeiraObraPersonagem || obraSlug;
 
@@ -102,11 +114,26 @@ export default function PaginaPersonagens() {
   return (
     <>
       <h1>Personagens e Participações</h1>
-      <section>
-        <FiltrosPersonagens nome={nome} obraSlug={obraSlug} obraSelecionada={obraSlug !== ""} vinculo={vinculo} obras={OBRAS} aoAlterarNome={setNome} aoAlterarObra={alterarObra} aoAlterarVinculo={alterarVinculo}/>
+      <section className="area-filtros">
+        <FiltrosPersonagens nome={nome} obraSlug={obraSlug} obraSelecionada={obraSlug !== ""} vinculo={vinculo} obras={OBRAS} aoAlterarNome={alterarNome} aoAlterarObra={alterarObra} aoAlterarVinculo={alterarVinculo}/>
       </section>
-      <div>
-        <PainelPersonagens personagens={personagensFiltrados} obraSelecionada={obraSlug !== ""} aoSelecionarPersonagem={setPersonagemSelecionadoId}/>
+      <div className="paineis-personagens">
+        {carregando && <p>Carregando personagens...</p>}
+        {erro && <p role="alert">{erro}</p>}
+        {!carregando && !erro && resultado && (
+          <>
+            <PainelPersonagens personagens={personagensFiltrados} obraSelecionada={obraSlug !== ""} aoSelecionarPersonagem={setPersonagemSelecionadoId}/>
+            {resultado?.meta.totalPag > 1 && (
+              <nav aria-label="Paginação de personagens">
+                <button type="button" className="botao-pagina" onClick={() => pagina >= 1 ? setPag(pagina-1) : null}>Anterior</button>
+                <span className="pagina-atual">Página {pagina} de {resultado.meta.totalPag}</span>
+                <button type="button" className="botao-pagina" onClick={() => pagina < resultado.meta.totalPag ? setPag(pagina+1): null}>Próxima</button>
+              </nav>
+            )}
+          </>
+        )}
+      </div>
+      <div className="painel-participacao">
         <PainelParticipacaoObra obra={obraSelecionada ?? null} obraSeleciona={Boolean(slugExibir)}/>
       </div>
     </>
