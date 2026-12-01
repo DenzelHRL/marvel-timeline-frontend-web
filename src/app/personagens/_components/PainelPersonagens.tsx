@@ -13,6 +13,7 @@ type PersonagemPainel={
     id: string;
     nome: string;
     descricao: string | null;
+    slug: string;
     vinculo: boolean;
     papel?: string;
     descricaoParticipacao?: string | null;
@@ -37,7 +38,7 @@ function PainelPersonagens({personagens, obraSelecionada, aoSelecionarPersonagem
                         setCardSelecionado(p); aoSelecionarPersonagem(p.id)}} onDoubleClick={() => setPersonagemSelecionado(p)}>
                         <CardContent className="personagem-conteudo"> 
                             <div className="personagens-texto">
-                                <ImagemPersonagem id={p.id} nome={p.nome}/>
+                                <ImagemPersonagem slug={p.slug} nome={p.nome}/>
                                 <CardTitle>{p.nome ? p.nome : "Nome não disponível"}</CardTitle>
                                 <CardDescription>{p.descricao ? p.descricao : "Nenhuma descrição disponível."}</CardDescription>
                             </div>
