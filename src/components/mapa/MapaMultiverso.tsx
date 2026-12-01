@@ -17,6 +17,7 @@ export function MapaMultiverso({ etapas, obrasConcluidas, }: { etapas: EtapaMapa
         <MarcadorObra
           key={etapa.id}
           titulo={etapa.titulo}
+          imagemUrl={etapa.imagemUrl}
           posicao={etapa.posicao}
           selecionado={etapa.id === idSelecionado}
           onSelecionar={() => setIdSelecionado(etapa.id)}

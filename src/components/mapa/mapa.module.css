@@ -33,3 +33,15 @@
   outline: 3px solid #5c682f;
   outline-offset: 3px;
 }
+
+.simboloCartaz {
+  align-self: center;
+  font-size: 2rem;
+}
+
+.imagemCartaz {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  object-fit: contain;
+}

@@ -7,6 +7,7 @@ export type EtapaMapa = {
   justificativa: string | null;
   obraId: string;
   obraSlug: string;
+  imagemUrl: string | null;
 };
 
 type RespostaMapa = {
