@@ -40,7 +40,7 @@ const limite_permissoes_pag = 50;
 export const authService = {
     async login(credentials: LoginRequest): Promise <LoginResponse>{
         const response = await api.post<LoginResponse>(
-            "/auth/laogin",
+            "/auth/login",
             credentials
         );
 

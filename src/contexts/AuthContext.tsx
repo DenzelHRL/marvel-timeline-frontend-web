@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { authService, type Account } from "@/services/auth.service";
+import { session_expired_event } from "@/lib/api/client";
 
 interface AuthContextData {
     account: Account | null;
@@ -25,6 +26,7 @@ export function AuthProvider({children}: {children: ReactNode}) {
         window.sessionStorage.removeItem(token_key);
         setAccount(null);
         setPermissions([]);
+        setIsLoading(false);
     }, []);
 
     const loadSession = useCallback(async () => {
@@ -38,20 +40,25 @@ export function AuthProvider({children}: {children: ReactNode}) {
     }, []);
 
     useEffect(() => {
+        function handleSessionExpired(){
+            clearSession();
+        }
+
+        window.addEventListener(session_expired_event, handleSessionExpired);
+
         const token = window.sessionStorage.getItem(token_key);
 
         if(!token){
             setIsLoading(false);
-            return;
+        } else {
+            void loadSession()
+                .catch(clearSession)
+                .finally(() => setIsLoading(false));
         }
 
-        void loadSession()
-            .catch(() => {
-                setIsLoading(false);
-            })
-            .finally(() => {
-                setIsLoading(false);
-            });
+       return () => {
+        window.removeEventListener(session_expired_event, handleSessionExpired);
+       };
     }, [clearSession, loadSession]);
 
     const login = useCallback(
