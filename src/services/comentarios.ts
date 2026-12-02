@@ -35,3 +35,14 @@ export async function buscarComentariosObra(slug: string, pagina: number) {
         `/obras/${encodeURIComponent(slug)}/comentarios?pagina=${pagina}&limite=20`,
     );
 }
+
+export async function revelarTexto(id: string) {
+    const resposta = await fetch(`api/p1/comentarios/${encodeURIComponent(id)}?revelarSpoilers=true`, {cache: "no-store"});
+ 
+    if (!resposta.ok) {
+        throw new Error(`Erro ao consultar a API. HTTP ${resposta.status}`);
+    }
+
+    const comentario: ComentarioApi = await resposta.json();
+    return comentario.texto;
+}

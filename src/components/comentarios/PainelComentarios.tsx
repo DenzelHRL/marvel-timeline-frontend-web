@@ -20,7 +20,7 @@ export function PainelComentarios({ comentarios }: PainelComentariosProps) {
           </div>
           <div>
             {comentarios.map((c) => (
-             <ComentarioItem key={c.id} texto={c.texto} spoiler={c.spoiler} />
+             <ComentarioItem key={c.id} id={c.id} texto={c.texto} spoiler={c.spoiler} />
             ))}
           </div>
         </>
