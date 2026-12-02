@@ -4,7 +4,6 @@ import PainelPersonagens from "./_components/PainelPersonagens";
 import FiltrosPersonagens from "./_components/FiltrosPersonagens";
 import PainelParticipacaoObra from "./_components/PainelParticipacaoObra";
 import { usePersonagens } from "./_hooks/usePersonagens";
-import "./_components/personagens.css";
 
 type FiltroVinculo = "todos" | "vinculado" | "sem-vinculo";
 type ObraSlug = (typeof OBRAS)[number]["slug"];

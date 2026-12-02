@@ -1,3 +1,5 @@
+import "./participacao.css";
+
 type PersonagemResumo ={
     id: string;
     nome: string;   

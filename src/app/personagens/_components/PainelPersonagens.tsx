@@ -4,6 +4,7 @@ import {Card, CardContent, CardDescription, CardTitle} from "@/components/ui/car
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "#components/ui/dialog";
 import BotaoPaginacao from "./BotaoPaginacao";
 import ImagemPersonagem from "./ImagemPersonagem";
+import "./personagens.css";
 
 type PersonagemPainel={
     id: string;

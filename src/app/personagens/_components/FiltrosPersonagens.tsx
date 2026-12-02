@@ -1,5 +1,6 @@
 "use client";
 import { Input } from "@base-ui/react";
+import "./filtro.css";
 
 type FiltroVinculo = "todos" | "vinculado" | "sem-vinculo";
 type ObraOpcao ={
