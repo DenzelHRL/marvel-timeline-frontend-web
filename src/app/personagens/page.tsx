@@ -58,7 +58,7 @@ export default function PaginaPersonagens() {
   const[vinculo, setVinculo] = useState<FiltroVinculo>("todos");
   const [personagemSelecionadoId, setPersonagemSelecionadoId] = useState<string | null>(null);
 
-  const {resultado, carregando, erro} = usePersonagens(nome, pagina);
+  const {resultadoPersonagem, carregandoPersonagem, erroPersonagem} = usePersonagens(nome, pagina);
   const {resultadoAcontecimento, carregandoAcontecimento, erroAcontecimento} = useListaAcontecimentos(obraSlug, pagina);
   
   function alterarObra(novoSlug: string){
@@ -82,7 +82,7 @@ export default function PaginaPersonagens() {
     setPag(1);
   }
 
-  const personagensPainel = (resultado?.itens ?? []).map((p) =>({
+  const personagensPainel = (resultadoPersonagem?.itens ?? []).map((p) =>({
     id: p.id,
     slug: p.slug,
     nome: p.nome,
@@ -134,15 +134,15 @@ export default function PaginaPersonagens() {
       
       <div className="paineis-personagens">
         <div className="coluna-personagens">
-          {carregando && <p>Carregando personagens...</p>}
+          {carregandoPersonagem && <p>Carregando personagens...</p>}
           
-          {erro && <p role="alert">{erro}</p>}
+          {erroPersonagem && <p role="alert">{erroPersonagem}</p>}
           
-          {!carregando && !erro && resultado && (
+          {!carregandoPersonagem && !erroPersonagem && resultadoPersonagem && (
             <>
               <PainelPersonagens personagens={personagensFiltrados} 
               obraSelecionada={obraSlug !== ""} aoSelecionarPersonagem={setPersonagemSelecionadoId} 
-              pagina={pagina} totalPag={resultado.meta.totalPag} voltarPag={() => setPag(pagina-1)} avancarPag={() => setPag(pagina + 1)}/>
+              pagina={pagina} totalPag={resultadoPersonagem.meta.totalPag} voltarPag={() => setPag(pagina-1)} avancarPag={() => setPag(pagina + 1)}/>
             </>
           )}
 

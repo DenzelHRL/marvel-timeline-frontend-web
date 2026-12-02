@@ -21,9 +21,9 @@ type ListaPersonagensApi ={
 };
 
 export function usePersonagens(nome: string, pagina: number){
-    const [resultado, setResultado]= useState<ListaPersonagensApi | null>(null);
-    const [carregando, setCarregando]= useState(false);
-    const [erro, setErro]= useState<string | null>(null);
+    const [resultadoPersonagem, setResultado]= useState<ListaPersonagensApi | null>(null);
+    const [carregandoPersonagem, setCarregando]= useState(false);
+    const [erroPersonagem, setErro]= useState<string | null>(null);
 
     useEffect(() => {
         const controlador = new AbortController();
@@ -56,5 +56,5 @@ export function usePersonagens(nome: string, pagina: number){
         };
     }, [nome, pagina]);
 
-    return{resultado, carregando, erro};
+    return{resultadoPersonagem, carregandoPersonagem, erroPersonagem};
 }
