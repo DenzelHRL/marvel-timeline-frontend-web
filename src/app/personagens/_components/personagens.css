@@ -178,6 +178,24 @@
   text-align: center;
 }
 
+.painel-personagens h2,
+.painel-participacao-obra h2 {
+  font-size: 1.5rem;
+}
+
+.personagem-dados [data-slot="card-title"] {
+  font-size: 1.25rem;
+}
+
+.personagem-dados [data-slot="card-description"] {
+  font-size: 1rem;
+}
+
+.botao-pagina,
+.pagina-atual {
+  font-size: 1rem;
+}
+
 @media (max-width: 800px) {
   .paineis-personagens {
     grid-template-columns: 1fr;
