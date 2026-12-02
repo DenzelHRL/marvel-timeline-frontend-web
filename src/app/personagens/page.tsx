@@ -4,6 +4,8 @@ import PainelPersonagens from "./_components/PainelPersonagens";
 import FiltrosPersonagens from "./_components/FiltrosPersonagens";
 import PainelParticipacaoObra from "./_components/PainelParticipacaoObra";
 import { usePersonagens } from "./_hooks/usePersonagens";
+import "./_components/personagens.css";
+
 type FiltroVinculo = "todos" | "vinculado" | "sem-vinculo";
 type ObraSlug = (typeof OBRAS)[number]["slug"];
 
@@ -118,22 +120,17 @@ export default function PaginaPersonagens() {
         <FiltrosPersonagens nome={nome} obraSlug={obraSlug} obraSelecionada={obraSlug !== ""} vinculo={vinculo} obras={OBRAS} aoAlterarNome={alterarNome} aoAlterarObra={alterarObra} aoAlterarVinculo={alterarVinculo}/>
       </section>
       <div className="paineis-personagens">
-        {carregando && <p>Carregando personagens...</p>}
-        {erro && <p role="alert">{erro}</p>}
-        {!carregando && !erro && resultado && (
-          <>
-            <PainelPersonagens personagens={personagensFiltrados} obraSelecionada={obraSlug !== ""} aoSelecionarPersonagem={setPersonagemSelecionadoId}/>
-            {resultado?.meta.totalPag > 1 && (
-              <nav aria-label="Paginação de personagens">
-                <button type="button" className="botao-pagina" onClick={() => pagina >= 1 ? setPag(pagina-1) : null}>Anterior</button>
-                <span className="pagina-atual">Página {pagina} de {resultado.meta.totalPag}</span>
-                <button type="button" className="botao-pagina" onClick={() => pagina < resultado.meta.totalPag ? setPag(pagina+1): null}>Próxima</button>
-              </nav>
-            )}
-          </>
-        )}
-      </div>
-      <div className="painel-participacao">
+        <div className="coluna-personagens">
+          {carregando && <p>Carregando personagens...</p>}
+          {erro && <p role="alert">{erro}</p>}
+          {!carregando && !erro && resultado && (
+            <>
+              <PainelPersonagens personagens={personagensFiltrados} 
+              obraSelecionada={obraSlug !== ""} aoSelecionarPersonagem={setPersonagemSelecionadoId} 
+              pagina={pagina} totalPag={resultado.meta.totalPag} voltarPag={() => setPag(pagina-1)} avancarPag={() => setPag(pagina + 1)}/>
+            </>
+          )}
+        </div>
         <PainelParticipacaoObra obra={obraSelecionada ?? null} obraSeleciona={Boolean(slugExibir)}/>
       </div>
     </>
