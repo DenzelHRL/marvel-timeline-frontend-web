@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { criarTrilhaAction } from "./actions";
 import { FormAdicionarEtapa } from "./FormAdicionarEtapa";
+import { FormPublicarTrilha } from "./FormPublicarTrilha";
 
 export default function GestaoTrilhasPage() {
   const [estado, enviarFormulario, enviando] = useActionState(
@@ -49,6 +50,7 @@ export default function GestaoTrilhasPage() {
         <>
             <p role="status">A trilha {estado.trilha.nome} foi criada como rascunho.</p>
             <FormAdicionarEtapa key={estado.trilha.id} trilhaId={estado.trilha.id} />
+            <FormPublicarTrilha key={estado.trilha.id} trilhaId={estado.trilha.id} trilhaSlug={estado.trilha.slug}/>
         </>
     )}
     </main>

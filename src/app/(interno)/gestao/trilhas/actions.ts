@@ -1,6 +1,6 @@
 "use server";
 
-import { criarTrilha,  adicionarEtapa } from "../../../../services/trilhas";
+import { criarTrilha,  adicionarEtapa, publicarTrilha } from "../../../../services/trilhas";
 
 function obterTokenDeTeste() {
   return process.env.NODE_ENV === "development"
@@ -105,6 +105,34 @@ export async function adicionarEtapaAction(
   } catch (erro) {
     return {
       erro: erro instanceof Error ? erro.message : "Não foi possível adicionar a obra.",
+    };
+  }
+}
+
+type EstadoPublicacao = { erro: string } | { publicada: true } | null;
+
+export async function publicarTrilhaAction(
+  _estadoAnterior: EstadoPublicacao,
+  dados: FormData,
+): Promise<EstadoPublicacao> {
+  const trilhaId = dados.get("trilhaId");
+
+  if (typeof trilhaId !== "string" || !trilhaId.trim()) {
+    return { erro: "Selecione uma trilha para publicar." };
+  }
+
+  const token = obterTokenDeTeste();
+
+  if (!token) {
+    return { erro: "Token de teste indisponível." };
+  }
+
+  try {
+    await publicarTrilha(trilhaId.trim(), token);
+    return { publicada: true };
+  } catch (erro) {
+    return {
+      erro: erro instanceof Error ? erro.message : "Não foi possível publicar a trilha.",
     };
   }
 }
