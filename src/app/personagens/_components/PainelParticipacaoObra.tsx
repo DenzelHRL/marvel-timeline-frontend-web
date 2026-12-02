@@ -57,16 +57,6 @@ function PainelParticipacaoObra({obra, obraSeleciona}: PainelProps){
                     ))}
                 </ul>
             </div>
-            <div className="acontecimentos">
-                <h4>Acontecimentos</h4>
-                <ul>
-                    {obra.acontecimentos.map((a) => (
-                        <li key={a.id}>
-                            {a.titulo}
-                        </li>
-                    ))}
-                </ul>
-            </div>
         </section>
     );
 }

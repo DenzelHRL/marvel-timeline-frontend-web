@@ -4,6 +4,8 @@ import PainelPersonagens from "./_components/PainelPersonagens";
 import FiltrosPersonagens from "./_components/FiltrosPersonagens";
 import PainelParticipacaoObra from "./_components/PainelParticipacaoObra";
 import { usePersonagens } from "./_hooks/usePersonagens";
+import PainelAcontecimentos from "./_components/PainelAcontecimentos";
+import { useListaAcontecimentos } from "./_hooks/useListaAcontecimentos";
 
 type FiltroVinculo = "todos" | "vinculado" | "sem-vinculo";
 type ObraSlug = (typeof OBRAS)[number]["slug"];
@@ -57,6 +59,7 @@ export default function PaginaPersonagens() {
   const [personagemSelecionadoId, setPersonagemSelecionadoId] = useState<string | null>(null);
 
   const {resultado, carregando, erro} = usePersonagens(nome, pagina);
+  const {resultadoAcontecimento, carregandoAcontecimento, erroAcontecimento} = useListaAcontecimentos(obraSlug, pagina);
   
   function alterarObra(novoSlug: string){
     setObraSlug(novoSlug);
@@ -87,6 +90,15 @@ export default function PaginaPersonagens() {
     vinculo: obraSlug !== "",
   }));
 
+  const acontecimentosPainel = (resultadoAcontecimento?.itens ?? []).map((a) => ({
+    id: a.id,
+    titulo: a.titulo,
+    categoria: a.categoria,
+    posicao: a.posicao,
+    descricao: a.descricao,
+    contemSpoiler: a.contemSpoiler
+  }))
+
   function filtrarPersonagens(){
     const termoBusca = nome.trim().toLocaleLowerCase("pt-BR");
     const correspondeAoNome = personagensPainel.filter((p) => p.nome.toLocaleLowerCase("pt-BR").includes(termoBusca))
@@ -115,13 +127,17 @@ export default function PaginaPersonagens() {
   return (
     <>
       <h1>Personagens e Participações</h1>
+      
       <section className="area-filtros">
         <FiltrosPersonagens nome={nome} obraSlug={obraSlug} obraSelecionada={obraSlug !== ""} vinculo={vinculo} obras={OBRAS} aoAlterarNome={alterarNome} aoAlterarObra={alterarObra} aoAlterarVinculo={alterarVinculo}/>
       </section>
+      
       <div className="paineis-personagens">
         <div className="coluna-personagens">
           {carregando && <p>Carregando personagens...</p>}
+          
           {erro && <p role="alert">{erro}</p>}
+          
           {!carregando && !erro && resultado && (
             <>
               <PainelPersonagens personagens={personagensFiltrados} 
@@ -129,8 +145,25 @@ export default function PaginaPersonagens() {
               pagina={pagina} totalPag={resultado.meta.totalPag} voltarPag={() => setPag(pagina-1)} avancarPag={() => setPag(pagina + 1)}/>
             </>
           )}
+
         </div>
-        <PainelParticipacaoObra obra={obraSelecionada ?? null} obraSeleciona={Boolean(slugExibir)}/>
+        
+        <div className="coluna-participacoes-acontecimentos">
+          <div className="participacoes">
+            <PainelParticipacaoObra obra={obraSelecionada ?? null} obraSeleciona={Boolean(slugExibir)}/>
+            <div className="acontecimentos">
+              {carregandoAcontecimento && <p>Carregando acontecimentos...</p>}
+            
+              {erroAcontecimento && <p role="alert">{erroAcontecimento}</p>}
+              
+              {!carregandoAcontecimento && !erroAcontecimento && resultadoAcontecimento && (
+                <>
+                  <PainelAcontecimentos acontecimentos={acontecimentosPainel} pagina={1} totalPag={1} voltarPag={() => {}} avancarPag={() => {}} />
+                </>
+              )}
+            </div>
+          </div>
+        </div>
       </div>
     </>
   );
