@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { criarTrilhaAction } from "./actions";
 import { FormAdicionarEtapa } from "./FormAdicionarEtapa";
 import { FormPublicarTrilha } from "./FormPublicarTrilha";
+import Link from "next/link";
 
 export default function GestaoTrilhasPage() {
   const [estado, enviarFormulario, enviando] = useActionState(
@@ -14,6 +15,7 @@ export default function GestaoTrilhasPage() {
   return (
     <main>
       <h1>Gestão de trilhas</h1>
+      <Link href="/gestao/trilhas/editar">Editar trilhas publicadas</Link>
       <h2>Criar trilha em rascunho</h2>
 
       <form action={enviarFormulario}>

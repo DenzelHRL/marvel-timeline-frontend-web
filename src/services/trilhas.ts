@@ -16,9 +16,11 @@ type RespostaMapa = {
   dados: EtapaMapa[];
 };
 
-type Trilha = {
+export type Trilha = {
   slug: string;
   nome: string;
+  id: string;
+  descricao: string | null;
 };
 
 type Pagina<T> = {
@@ -158,4 +160,27 @@ export async function publicarTrilha(
   if (!resposta.ok) {
     throw new Error(`Erro ao publicar a trilha. HTTP ${resposta.status}`);
   }
+}
+
+export async function editarTrilha(
+  trilhaId: string,
+  dados: { nome: string; descricao?: string },
+  token: string,
+): Promise<Trilha> {
+  const caminho = `/trilhas/${encodeURIComponent(trilhaId)}`;
+
+  const resposta = await fetch(new URL(caminho, origem), {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(dados),
+  });
+
+  if (!resposta.ok) {
+    throw new Error(`Erro ao editar a trilha. HTTP ${resposta.status}`);
+  }
+
+  return resposta.json();
 }

@@ -1,6 +1,6 @@
 "use server";
 
-import { criarTrilha,  adicionarEtapa, publicarTrilha } from "../../../../services/trilhas";
+import { criarTrilha,  adicionarEtapa, publicarTrilha, editarTrilha } from "../../../../services/trilhas";
 
 function obterTokenDeTeste() {
   return process.env.NODE_ENV === "development"
@@ -133,6 +133,53 @@ export async function publicarTrilhaAction(
   } catch (erro) {
     return {
       erro: erro instanceof Error ? erro.message : "Não foi possível publicar a trilha.",
+    };
+  }
+}
+
+type EstadoEdicao =
+  | { erro: string }
+  | { trilha: Awaited<ReturnType<typeof editarTrilha>> }
+  | null;
+
+export async function editarTrilhaAction(
+  _estadoAnterior: EstadoEdicao,
+  dados: FormData,
+): Promise<EstadoEdicao> {
+  const trilhaId = dados.get("trilhaId");
+  const nome = dados.get("nome");
+  const descricao = dados.get("descricao");
+
+  if (typeof trilhaId !== "string" || !trilhaId.trim()) {
+    return { erro: "Selecione uma trilha para editar." };
+  }
+
+  if (typeof nome !== "string" || !nome.trim()) {
+    return { erro: "Informe o nome da trilha." };
+  }
+
+  const token = obterTokenDeTeste();
+
+  if (!token) {
+    return { erro: "Token de teste indisponível." };
+  }
+
+  try {
+    const trilha = await editarTrilha(
+      trilhaId.trim(),
+      {
+        nome: nome.trim(),
+        descricao: typeof descricao === "string"
+          ? descricao.trim() || undefined
+          : undefined,
+      },
+      token,
+    );
+
+    return { trilha };
+  } catch (erro) {
+    return {
+      erro: erro instanceof Error ? erro.message : "Não foi possível editar a trilha.",
     };
   }
 }
