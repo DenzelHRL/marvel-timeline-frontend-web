@@ -184,3 +184,26 @@ export async function editarTrilha(
 
   return resposta.json();
 }
+
+export type ObraParaEtapa = {
+  id: string;
+  titulo: string;
+};
+
+export async function listarObrasParaEtapa(): Promise<ObraParaEtapa[]> {
+  const primeira = await consultarPagina<ObraParaEtapa>(
+    "/obras?pagina=1&limite=50",
+  );
+
+  const obras = [...primeira.dados];
+
+  for (let pagina = 2; pagina <= primeira.totalPaginas; pagina++) {
+    const resposta = await consultarPagina<ObraParaEtapa>(
+      `/obras?pagina=${pagina}&limite=50`,
+    );
+
+    obras.push(...resposta.dados);
+  }
+
+  return obras.sort((a, b) => a.titulo.localeCompare(b.titulo, "pt-BR"));
+}

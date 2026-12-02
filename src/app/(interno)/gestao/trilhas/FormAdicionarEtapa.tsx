@@ -2,8 +2,14 @@
 
 import { useActionState } from "react";
 import { adicionarEtapaAction } from "./actions";
+import type { ObraParaEtapa } from "../../../../services/trilhas";
 
-export function FormAdicionarEtapa({ trilhaId }: { trilhaId: string }) {
+type FormAdicionarEtapaProps = {
+  trilhaId: string;
+  obras: ObraParaEtapa[];
+};
+
+export function FormAdicionarEtapa({ trilhaId, obras, }: FormAdicionarEtapaProps){
   const [estado, enviar, enviando] = useActionState(adicionarEtapaAction, null);
 
   return (
@@ -14,8 +20,18 @@ export function FormAdicionarEtapa({ trilhaId }: { trilhaId: string }) {
         <input type="hidden" name="trilhaId" value={trilhaId} />
 
         <p>
-          <label htmlFor="obraId">ID da obra</label>
-          <input id="obraId" name="obraId" required />
+          <label htmlFor="obraId">Obra</label>
+          <select id="obraId" name="obraId" defaultValue="" required>
+            <option value="" disabled>
+              Selecione uma obra
+            </option>
+
+            {obras.map((obra) => (
+              <option key={obra.id} value={obra.id}>
+                {obra.titulo}
+              </option>
+              ))}
+            </select>
         </p>
 
         <p>
