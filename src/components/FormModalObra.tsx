@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import styles from "./FormModalObra.module.css";
 
 export type ObraFormDados = {
   id?: string;
@@ -128,12 +129,14 @@ export function FormModalObra({
   }
 
   return (
-    <div role="dialog" aria-modal="true">
-      <h2>{obraInicial ? "Editar obra" : "Nova obra"}</h2>
+    <div className={styles.fundo}>
+      <div className={styles.caixa} role="dialog" aria-modal="true">
+        <h2 className={styles.titulo}>
+          {obraInicial ? "Editar obra" : "Nova obra"}
+        </h2>
 
-      <form onSubmit={enviar}>
-        <div>
-          <label>
+        <form className={styles.form} onSubmit={enviar}>
+          <label className={styles.campo}>
             Titulo
             <input
               type="text"
@@ -141,10 +144,8 @@ export function FormModalObra({
               onChange={(e) => setTitulo(e.target.value)}
             />
           </label>
-        </div>
 
-        <div>
-          <label>
+          <label className={styles.campo}>
             Slug
             <input
               type="text"
@@ -152,10 +153,8 @@ export function FormModalObra({
               onChange={(e) => setSlug(e.target.value)}
             />
           </label>
-        </div>
 
-        <div>
-          <label>
+          <label className={styles.campo}>
             Tipo
             <select
               value={tipo}
@@ -167,10 +166,8 @@ export function FormModalObra({
               <option value="TEMPORADA">Temporada</option>
             </select>
           </label>
-        </div>
 
-        <div>
-          <label>
+          <label className={styles.campo}>
             Ano de lancamento
             <input
               type="number"
@@ -178,12 +175,10 @@ export function FormModalObra({
               onChange={(e) => setAno(e.target.value)}
             />
           </label>
-        </div>
 
-        {tipo === "TEMPORADA" && (
-          <>
-            <div>
-              <label>
+          {tipo === "TEMPORADA" && (
+            <>
+              <label className={styles.campo}>
                 Serie (ID)
                 <input
                   type="text"
@@ -191,10 +186,8 @@ export function FormModalObra({
                   onChange={(e) => setSerieId(e.target.value)}
                 />
               </label>
-            </div>
 
-            <div>
-              <label>
+              <label className={styles.campo}>
                 Numero da temporada
                 <input
                   type="number"
@@ -202,12 +195,10 @@ export function FormModalObra({
                   onChange={(e) => setNumeroTemporada(e.target.value)}
                 />
               </label>
-            </div>
-          </>
-        )}
+            </>
+          )}
 
-        <div>
-          <label>
+          <label className={styles.campo}>
             URL da imagem (opcional)
             <input
               type="text"
@@ -215,10 +206,8 @@ export function FormModalObra({
               onChange={(e) => setImagemUrl(e.target.value)}
             />
           </label>
-        </div>
 
-        <div>
-          <label>
+          <label className={styles.campo}>
             Resumo sem spoiler
             <textarea
               rows={3}
@@ -226,17 +215,27 @@ export function FormModalObra({
               onChange={(e) => setResumo(e.target.value)}
             />
           </label>
-        </div>
 
-        {erro && <p role="alert">{erro}</p>}
+          {erro && (
+            <p className={styles.erro} role="alert">
+              {erro}
+            </p>
+          )}
 
-        <div>
-          <button type="button" onClick={onFechar}>
-            Cancelar
-          </button>
-          <button type="submit">Salvar</button>
-        </div>
-      </form>
+          <div className={styles.acoes}>
+            <button
+              type="button"
+              className={styles.cancelar}
+              onClick={onFechar}
+            >
+              Cancelar
+            </button>
+            <button type="submit" className={styles.salvar}>
+              Salvar
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }
