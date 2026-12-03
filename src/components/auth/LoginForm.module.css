@@ -1,0 +1,179 @@
+.page {
+  min-height: 100vh;
+  color: #f2f3f5;
+  background:
+    radial-gradient(ellipse at 50% 45%, #202938 0, transparent 48%),
+    #10151f;
+}
+
+.header {
+  min-height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 32px;
+  border-bottom: 1px solid #435064;
+}
+
+.brand {
+  color: #f2f3f5;
+  font-size: 1.6rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.navigation {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.navigation a {
+  color: #f2f3f5;
+  text-decoration: none;
+}
+
+.navigation a:hover,
+.navigation a:focus-visible {
+  color: #c5cb83;
+}
+
+.card {
+  width: min(100% - 32px, 436px);
+  margin: 48px auto;
+  padding: 28px 32px;
+  border: 1px solid #566477;
+  border-radius: 12px;
+  background: #202938;
+  box-shadow: 0 18px 55px rgb(0 0 0 / 28%);
+  text-align: center;
+}
+
+.logo {
+  color: #f2f3f5;
+  font-size: 2.2rem;
+}
+
+.brandInCard {
+  margin: 4px 0 12px;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.card h1 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+
+.subtitle {
+  margin: 8px 0 24px;
+  color: #d2d8e0;
+}
+
+.form {
+  display: grid;
+  gap: 16px;
+  text-align: left;
+}
+
+.field {
+  display: grid;
+  gap: 7px;
+}
+
+.field label {
+  font-weight: 600;
+}
+
+.field input {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid #647184;
+  border-radius: 8px;
+  color: #f2f3f5;
+  background: #10151f;
+  font: inherit;
+}
+
+.field input:focus {
+  border-color: #c5cb83;
+  outline: 2px solid #c5cb83;
+  outline-offset: 1px;
+}
+
+.passwordInput {
+  position: relative;
+}
+
+.passwordInput input {
+  padding-right: 86px;
+}
+
+.showPassword {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
+  border: 0;
+  color: #c5cb83;
+  background: transparent;
+  cursor: pointer;
+}
+
+.error {
+  margin: 0;
+  color: #f0958d;
+}
+
+.submit {
+  min-height: 46px;
+  border: 0;
+  border-radius: 8px;
+  color: #10151f;
+  background: #c5cb83;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.submit:hover {
+  background: #d3d99a;
+}
+
+.submit:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+@media (max-width: 560px) {
+  .header {
+    padding: 0 16px;
+  }
+
+  .brand {
+    font-size: 1.2rem;
+  }
+
+  .navigation {
+    gap: 14px;
+  }
+
+  .card {
+    margin-top: 28px;
+    padding: 24px 20px;
+  }
+}
+
+.card {
+  width: min(calc(100% - 32px), 436px);
+  box-sizing: border-box;
+}
+
+.field input,
+.passwordInput,
+.submit {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
