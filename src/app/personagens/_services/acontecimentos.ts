@@ -1,4 +1,5 @@
 import {api} from "#lib/api/client";
+import {ListaPersonagensApi} from "../types"
 
 type AcontecimentoApi ={
     id: string;
@@ -38,8 +39,14 @@ async function listarAcontecimentos(obraSlug: string, pagina: number, limite: nu
     return response.data;
 }
 
-async function elencoAcontecimento(acontecimentoId: string, signal: AbortSignal): Promise<AcontecimentoApi>{
-    const response = await api.get<AcontecimentoApi>(`/acontecimentos/${acontecimentoId}`, {signal});
+async function elencoAcontecimento(acontecimentoId: string, pagina: number, limite: number, signal: AbortSignal): Promise<ListaPersonagensApi>{
+    const response = await api.get<ListaPersonagensApi>(`/acontecimentos/${acontecimentoId}/personagens`, {
+        params: {
+            pagina,
+            limite
+        },
+        signal
+    });
     
     return response.data;
 }

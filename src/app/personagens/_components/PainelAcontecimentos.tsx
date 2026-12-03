@@ -1,6 +1,7 @@
 import { Card, CardContent, CardDescription, CardTitle } from "#components/ui/card";
 import { useState } from "react";
 import BotaoPaginacao from "./BotaoPaginacao";
+import {ListaPersonagensApi} from "../types"
 
 type AcontecimentoPainel = {
     id: string;
@@ -13,19 +14,51 @@ type AcontecimentoPainel = {
 
 type PainelAcontecimentosProps = {
     acontecimentos: AcontecimentoPainel[];
+    acontecimentoAbertoId: string | null;
+    aoAbrirAcontecimento: (id: string | null) => void;
+    resultadoElenco: ListaPersonagensApi | null;
+    carregandoElenco: boolean;
+    erroElenco: string | null;
     pagina: number;
     totalPag: number;
     voltarPag: () => void;
     avancarPag: () => void;
 }
 
-function PainelAcontecimentos({acontecimentos, pagina, totalPag, voltarPag, avancarPag}: PainelAcontecimentosProps){
+function PainelAcontecimentos({acontecimentos, acontecimentoAbertoId, aoAbrirAcontecimento, resultadoElenco, carregandoElenco, erroElenco, pagina, totalPag, voltarPag, avancarPag}: PainelAcontecimentosProps){
     
+    function listarElenco(){
+        return(
+            <>
+                {carregandoElenco && <p>Carregando elenco...</p>}
+                {erroElenco && <p role="alert">{erroElenco}</p>}
+                {!carregandoElenco && !erroElenco && resultadoElenco?.itens.length === 0 && (
+                    <p>Nenhum personagem associado a este acontecimento.</p>
+                )}
+                {!carregandoElenco && !erroElenco && resultadoElenco && resultadoElenco.itens.length > 0 && (
+                    <ul>
+                        {resultadoElenco.itens.map((p) => (
+                            <li key={p.id}>
+                                {p.nome}
+                            </li>
+                        ))}
+                    </ul>
+                )}
+            </>
+        );
+    }
     function listarAcontecimentos(){
         const lista= acontecimentos.map((a) => (
             <li key={a.id}>
                 <Card className="acontecimento-card">
-                    <details>
+                    <details open={acontecimentoAbertoId === a.id} onToggle={
+                        (e) =>{
+                            if(e.currentTarget.open){
+                                aoAbrirAcontecimento(a.id);
+                            }else if(acontecimentoAbertoId === a.id){
+                                aoAbrirAcontecimento(null);
+                            }
+                        }}>
                         <summary className="acontecimento-titulo">{a.titulo}</summary>
 
                         <CardContent className="acontecimento-conteudo"> 
@@ -34,6 +67,11 @@ function PainelAcontecimentos({acontecimentos, pagina, totalPag, voltarPag, avan
                             <p><strong>Posição: </strong>{a.posicao}</p>
 
                             <p>{a.descricao || "Nenhuma descrição disponível."}</p>
+
+                            <p><strong>Personagens: </strong></p>
+                            <div className="elenco-container">
+                                {acontecimentoAbertoId == a.id && listarElenco()}
+                            </div>
                         </CardContent>
                     </details>
                 </Card>

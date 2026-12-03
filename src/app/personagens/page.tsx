@@ -6,6 +6,8 @@ import PainelParticipacaoObra from "./_components/PainelParticipacaoObra";
 import { usePersonagens } from "./_hooks/usePersonagens";
 import PainelAcontecimentos from "./_components/PainelAcontecimentos";
 import { useListaAcontecimentos } from "./_hooks/useListaAcontecimentos";
+import { useElencoAcontecimento } from "./_hooks/useElencoAcontecimentos";
+
 
 type FiltroVinculo = "todos" | "vinculado" | "sem-vinculo";
 type ObraSlug = (typeof OBRAS)[number]["slug"];
@@ -57,7 +59,11 @@ export default function PaginaPersonagens() {
   const[obraSlug, setObraSlug] = useState<ObraSlug | "">("");
   const[vinculo, setVinculo] = useState<FiltroVinculo>("todos");
   const [personagemSelecionadoId, setPersonagemSelecionadoId] = useState<string | null>(null);
-
+  
+  const [acontecimentoId, setAcontecimentoId]= useState<string | null>(null);
+  const [paginaElenco, setPagElenco] = useState(1);
+    
+  const {resultadoElenco, carregandoElenco, erroElenco} = useElencoAcontecimento(acontecimentoId, paginaElenco)
   const {resultadoPersonagem, carregandoPersonagem, erroPersonagem} = usePersonagens(nome, pagina);
   const {resultadoAcontecimento, carregandoAcontecimento, erroAcontecimento} = useListaAcontecimentos(obraSlug, pagina);
   
@@ -80,6 +86,11 @@ export default function PaginaPersonagens() {
   function alterarNome(novoNome: string){
     setNome(novoNome);
     setPag(1);
+  }
+
+  function abrirAcontecimento(id: string | null){
+    setAcontecimentoId(id);
+    setPagElenco(1);
   }
 
   const personagensPainel = (resultadoPersonagem?.itens ?? []).map((p) =>({
@@ -158,7 +169,9 @@ export default function PaginaPersonagens() {
               
               {!carregandoAcontecimento && !erroAcontecimento && resultadoAcontecimento && (
                 <>
-                  <PainelAcontecimentos acontecimentos={acontecimentosPainel} pagina={1} totalPag={1} voltarPag={() => {}} avancarPag={() => {}} />
+                  <PainelAcontecimentos acontecimentos={acontecimentosPainel} acontecimentoAbertoId={acontecimentoId} aoAbrirAcontecimento={abrirAcontecimento}
+                    resultadoElenco={resultadoElenco} carregandoElenco={carregandoElenco} erroElenco={erroElenco}
+                    pagina={1} totalPag={1} voltarPag={() => {}} avancarPag={() => {}} />
                 </>
               )}
             </div>
