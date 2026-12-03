@@ -55,11 +55,25 @@ export async function listarTrilhas(): Promise<Trilha[]> {
   return trilhas;
 }
 
-export async function buscarEtapasDaTrilha(slug: string, pagina: number) {
+export async function buscarEtapasDaTrilha(slug: string, pagina: number, limite = 5,) {
   return consultarPagina<EtapaMapa>(
-    `/explorar/trilhas/${encodeURIComponent(slug)}/mapa?pagina=${pagina}&limite=5`,
+    `/explorar/trilhas/${encodeURIComponent(slug)}/mapa?pagina=${pagina}&limite=${limite}`,
   );
-} 
+}
+
+export async function listarEtapasPublicadasDaTrilha(
+  slug: string,
+): Promise<EtapaMapa[]> {
+  const primeira = await buscarEtapasDaTrilha(slug, 1, 50);
+  const etapas = [...primeira.dados];
+
+  for (let pagina = 2; pagina <= primeira.totalPaginas; pagina++) {
+    const resultado = await buscarEtapasDaTrilha(slug, pagina, 50);
+    etapas.push(...resultado.dados);
+  }
+
+  return etapas;
+}
 
 type DadosNovaTrilha = {
   nome: string;

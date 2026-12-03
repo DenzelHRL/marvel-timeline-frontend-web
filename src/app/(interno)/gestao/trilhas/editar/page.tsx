@@ -1,9 +1,16 @@
 import Link from "next/link";
-import { listarTrilhas } from "../../../../../services/trilhas";
+import { listarEtapasPublicadasDaTrilha, listarTrilhas } from "../../../../../services/trilhas";
 import { FormEditarTrilha } from "../FormEditarTrilha";
 
 export default async function EditarTrilhasPage() {
   const trilhas = await listarTrilhas().catch(() => null);
+
+  const trilhasComEtapas = await Promise.all(
+    (trilhas ?? []).map(async (trilha) => ({
+      trilha,
+      etapas: await listarEtapasPublicadasDaTrilha(trilha.slug).catch(() => null),
+    })),
+  );
 
   return (
     <main>
@@ -15,8 +22,26 @@ export default async function EditarTrilhasPage() {
       )}
       {trilhas?.length === 0 && <p>Nenhuma trilha publicada.</p>}
 
-      {trilhas?.map((trilha) => (
-        <FormEditarTrilha key={trilha.id} trilha={trilha} />
+       {trilhasComEtapas.map(({ trilha, etapas }) => (
+        <FormEditarTrilha key={trilha.id} trilha={trilha}>
+          <h2>Obras da trilha</h2>
+
+          {etapas === null && (
+            <p role="alert">Não foi possível carregar as obras desta trilha.</p>
+          )}
+          {etapas?.length === 0 && (
+            <p>Nenhuma obra publicada vinculada à trilha.</p>
+          )}
+          {etapas && etapas.length > 0 && (
+            <ol>
+              {etapas.map((etapa) => (
+                <li key={etapa.id} value={etapa.posicao}>
+                  {etapa.titulo}
+                </li>
+              ))}
+            </ol>
+          )}
+        </FormEditarTrilha>
       ))}
     </main>
   );
