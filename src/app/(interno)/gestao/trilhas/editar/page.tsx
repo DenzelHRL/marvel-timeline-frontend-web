@@ -2,6 +2,8 @@ import Link from "next/link";
 import { listarEtapasPublicadasDaTrilha, listarTrilhas } from "../../../../../services/trilhas";
 import { FormEditarTrilha } from "../FormEditarTrilha";
 import { FormEditarEtapa } from "../FormEditarEtapa";
+import { FormMoverEtapa } from "../FormMoverEtapa";
+import styles from "./editar-trilhas.module.css";
 
 export default async function EditarTrilhasPage() {
   const trilhas = await listarTrilhas().catch(() => null);
@@ -14,7 +16,7 @@ export default async function EditarTrilhasPage() {
   );
 
   return (
-    <main>
+    <main className={styles.pagina}>
       <h1>Editar trilhas publicadas</h1>
       <Link href="/gestao/trilhas">Voltar à gestão de trilhas</Link>
 
@@ -35,10 +37,17 @@ export default async function EditarTrilhasPage() {
           )}
           {etapas && etapas.length > 0 && (
             <ol>
-              {etapas.map((etapa) => (
+              {etapas.map((etapa, indice) => (
                 <li key={etapa.id} value={etapa.posicao}>
                   {etapa.titulo}
                    <FormEditarEtapa trilhaId={trilha.id} etapa={etapa} />
+                   <FormMoverEtapa
+                        trilhaId={trilha.id}
+                        trilhaSlug={trilha.slug}
+                        etapaId={etapa.id}
+                        podeSubir={indice > 0}
+                        podeDescer={indice < etapas.length - 1}
+                    />
                 </li>
               ))}
             </ol>

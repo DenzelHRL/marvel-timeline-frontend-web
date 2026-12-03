@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { criarTrilha,  adicionarEtapa, publicarTrilha, editarTrilha, editarEtapa } from "../../../../services/trilhas";
+import { criarTrilha,  adicionarEtapa, publicarTrilha, editarTrilha, editarEtapa, listarEtapasPublicadasDaTrilha, reordenarEtapas  } from "../../../../services/trilhas";
 
 function obterTokenDeTeste() {
   return process.env.NODE_ENV === "development"
@@ -231,5 +231,55 @@ export async function editarEtapaAction(
   }
 
   revalidatePath("/gestao/trilhas/editar");
+  return { sucesso: true };
+}
+
+type EstadoReordenacao = { erro: string } | { sucesso: true } | null;
+
+export async function moverEtapaAction(
+  _estadoAnterior: EstadoReordenacao,
+  dados: FormData,
+): Promise<EstadoReordenacao> {
+  const trilhaId = dados.get("trilhaId");
+  const trilhaSlug = dados.get("trilhaSlug");
+  const etapaId = dados.get("etapaId");
+  const direcao = dados.get("direcao");
+
+  if (
+    typeof trilhaId !== "string" || !trilhaId.trim() ||
+    typeof trilhaSlug !== "string" || !trilhaSlug.trim() ||
+    typeof etapaId !== "string" || !etapaId.trim() ||
+    (direcao !== "subir" && direcao !== "descer")
+  ) {
+    return { erro: "Não foi possível identificar a etapa a mover." };
+  }
+
+  const token = obterTokenDeTeste();
+
+  if (!token) {
+    return { erro: "Token de teste indisponível." };
+  }
+
+  try {
+    const etapas = await listarEtapasPublicadasDaTrilha(trilhaSlug);
+    const etapaIds = etapas.map((etapa) => etapa.id);
+    const atual = etapaIds.indexOf(etapaId);
+    const destino = atual + (direcao === "subir" ? -1 : 1);
+
+    if (atual === -1 || destino < 0 || destino >= etapaIds.length) {
+      return { erro: "A etapa não pode ser movida nessa direção." };
+    }
+
+    [etapaIds[atual], etapaIds[destino]] = [etapaIds[destino], etapaIds[atual]];
+
+    await reordenarEtapas(trilhaId, etapaIds, token);
+  } catch (erro) {
+    return {
+      erro: erro instanceof Error ? erro.message : "Não foi possível mover a etapa.",
+    };
+  }
+
+  revalidatePath("/gestao/trilhas/editar");
+  revalidatePath("/mapa");
   return { sucesso: true };
 }

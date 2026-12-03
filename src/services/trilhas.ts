@@ -222,6 +222,27 @@ export async function editarEtapa(
   }
 }
 
+export async function reordenarEtapas(
+  trilhaId: string,
+  etapaIds: string[],
+  token: string,
+): Promise<void> {
+  const caminho = `/trilhas/${encodeURIComponent(trilhaId)}/ordem`;
+
+  const resposta = await fetch(new URL(caminho, origem), {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ etapaIds }),
+  });
+
+  if (!resposta.ok) {
+    throw new Error(`Erro ao reordenar as etapas. HTTP ${resposta.status}`);
+  }
+}
+
 export type ObraParaEtapa = {
   id: string;
   titulo: string;
