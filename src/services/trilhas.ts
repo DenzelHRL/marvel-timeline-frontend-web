@@ -243,6 +243,26 @@ export async function reordenarEtapas(
   }
 }
 
+export async function removerEtapa(
+  trilhaId: string,
+  etapaId: string,
+  token: string,
+): Promise<void> {
+  const caminho =
+    `/trilhas/${encodeURIComponent(trilhaId)}/etapas/${encodeURIComponent(etapaId)}`;
+
+  const resposta = await fetch(new URL(caminho, origem), {
+    method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!resposta.ok) {
+    throw new Error(`Erro ao remover a etapa. HTTP ${resposta.status}`);
+  }
+}
+
 export type ObraParaEtapa = {
   id: string;
   titulo: string;

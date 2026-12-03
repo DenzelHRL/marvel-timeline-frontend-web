@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { criarTrilha,  adicionarEtapa, publicarTrilha, editarTrilha, editarEtapa, listarEtapasPublicadasDaTrilha, reordenarEtapas  } from "../../../../services/trilhas";
+import { criarTrilha,  adicionarEtapa, publicarTrilha, editarTrilha, editarEtapa, listarEtapasPublicadasDaTrilha, reordenarEtapas, removerEtapa  } from "../../../../services/trilhas";
 
 function obterTokenDeTeste() {
   return process.env.NODE_ENV === "development"
@@ -276,6 +276,41 @@ export async function moverEtapaAction(
   } catch (erro) {
     return {
       erro: erro instanceof Error ? erro.message : "Não foi possível mover a etapa.",
+    };
+  }
+
+  revalidatePath("/gestao/trilhas/editar");
+  revalidatePath("/mapa");
+  return { sucesso: true };
+}
+
+type EstadoRemocaoEtapa = { erro: string } | { sucesso: true } | null;
+
+export async function removerEtapaAction(
+  _estadoAnterior: EstadoRemocaoEtapa,
+  dados: FormData,
+): Promise<EstadoRemocaoEtapa> {
+  const trilhaId = dados.get("trilhaId");
+  const etapaId = dados.get("etapaId");
+
+  if (
+    typeof trilhaId !== "string" || !trilhaId.trim() ||
+    typeof etapaId !== "string" || !etapaId.trim()
+  ) {
+    return { erro: "Não foi possível identificar a etapa a remover." };
+  }
+
+  const token = obterTokenDeTeste();
+
+  if (!token) {
+    return { erro: "Token de teste indisponível." };
+  }
+
+  try {
+    await removerEtapa(trilhaId.trim(), etapaId.trim(), token);
+  } catch (erro) {
+    return {
+      erro: erro instanceof Error ? erro.message : "Não foi possível remover a etapa.",
     };
   }
 
