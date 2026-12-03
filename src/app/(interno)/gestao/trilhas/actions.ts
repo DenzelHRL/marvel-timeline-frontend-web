@@ -1,6 +1,7 @@
 "use server";
 
-import { criarTrilha,  adicionarEtapa, publicarTrilha, editarTrilha } from "../../../../services/trilhas";
+import { revalidatePath } from "next/cache";
+import { criarTrilha,  adicionarEtapa, publicarTrilha, editarTrilha, editarEtapa } from "../../../../services/trilhas";
 
 function obterTokenDeTeste() {
   return process.env.NODE_ENV === "development"
@@ -182,4 +183,53 @@ export async function editarTrilhaAction(
       erro: erro instanceof Error ? erro.message : "Não foi possível editar a trilha.",
     };
   }
+}
+
+type EstadoEdicaoEtapa = { erro: string } | { sucesso: true } | null;
+
+export async function editarEtapaAction(
+  _estadoAnterior: EstadoEdicaoEtapa,
+  dados: FormData,
+): Promise<EstadoEdicaoEtapa> {
+  const trilhaId = dados.get("trilhaId");
+  const etapaId = dados.get("etapaId");
+  const prioridade = dados.get("prioridade");
+  const justificativa = dados.get("justificativa");
+
+  if (
+    typeof trilhaId !== "string" || !trilhaId.trim() ||
+    typeof etapaId !== "string" || !etapaId.trim()
+  ) {
+    return { erro: "Selecione uma etapa da trilha." };
+  }
+
+  if (prioridade !== "PRINCIPAL" && prioridade !== "CONTEXTO") {
+    return { erro: "Selecione uma prioridade válida." };
+  }
+
+  if (typeof justificativa !== "string") {
+    return { erro: "Campo de justificativa inválido." };
+  }
+
+  const token = obterTokenDeTeste();
+
+  if (!token) {
+    return { erro: "Token de teste indisponível." };
+  }
+
+  try {
+    await editarEtapa(
+      trilhaId.trim(),
+      etapaId.trim(),
+      { prioridade, justificativa: justificativa.trim() || null },
+      token,
+    );
+  } catch (erro) {
+    return {
+      erro: erro instanceof Error ? erro.message : "Não foi possível editar a etapa.",
+    };
+  }
+
+  revalidatePath("/gestao/trilhas/editar");
+  return { sucesso: true };
 }

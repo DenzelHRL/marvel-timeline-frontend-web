@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { listarEtapasPublicadasDaTrilha, listarTrilhas } from "../../../../../services/trilhas";
 import { FormEditarTrilha } from "../FormEditarTrilha";
+import { FormEditarEtapa } from "../FormEditarEtapa";
 
 export default async function EditarTrilhasPage() {
   const trilhas = await listarTrilhas().catch(() => null);
@@ -37,6 +38,7 @@ export default async function EditarTrilhasPage() {
               {etapas.map((etapa) => (
                 <li key={etapa.id} value={etapa.posicao}>
                   {etapa.titulo}
+                   <FormEditarEtapa trilhaId={trilha.id} etapa={etapa} />
                 </li>
               ))}
             </ol>

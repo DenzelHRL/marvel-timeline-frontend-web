@@ -199,6 +199,29 @@ export async function editarTrilha(
   return resposta.json();
 }
 
+export async function editarEtapa(
+  trilhaId: string,
+  etapaId: string,
+  dados: Pick<EtapaMapa, "prioridade" | "justificativa">,
+  token: string,
+): Promise<void> {
+  const caminho =
+    `/trilhas/${encodeURIComponent(trilhaId)}/etapas/${encodeURIComponent(etapaId)}`;
+
+  const resposta = await fetch(new URL(caminho, origem), {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(dados),
+  });
+
+  if (!resposta.ok) {
+    throw new Error(`Erro ao editar a etapa. HTTP ${resposta.status}`);
+  }
+}
+
 export type ObraParaEtapa = {
   id: string;
   titulo: string;
