@@ -4,7 +4,13 @@ import PainelPersonagens from "./_components/PainelPersonagens";
 import FiltrosPersonagens from "./_components/FiltrosPersonagens";
 import PainelParticipacaoObra from "./_components/PainelParticipacaoObra";
 import { usePersonagens } from "./_hooks/usePersonagens";
-import "./_components/personagens.css";
+import PainelAcontecimentos from "./_components/PainelAcontecimentos";
+import { useListaAcontecimentos } from "./_hooks/useListaAcontecimentos";
+import { useElencoAcontecimento } from "./_hooks/useElencoAcontecimentos";
+import useParticipacoes from "./_hooks/useParticipacoes";
+import useCatalogoPersonagens from "./_hooks/useCatalogoPersonagens";
+import { mapearParticipacoes } from "./_data/mapearParticipacoes";
+
 
 type FiltroVinculo = "todos" | "vinculado" | "sem-vinculo";
 type ObraSlug = (typeof OBRAS)[number]["slug"];
@@ -47,6 +53,13 @@ const DADOS_DAS_OBRAS = {
       { id: "exilio", titulo: "Thor é enviado à Terra" },
     ],
   },
+  "vingadores-guerra-infinita":{
+    titulo: 'Vingadores: Guerra Infinita',
+    ano: 2018,
+    tipo: 'FILME',
+    resumo:
+      'Heróis de vários lugares se unem para impedir que Thanos reúna as Joias do Infinito.',
+  }
 };// Remover depois do teste :D
 
 export default function PaginaPersonagens() {
@@ -56,11 +69,21 @@ export default function PaginaPersonagens() {
   const[obraSlug, setObraSlug] = useState<ObraSlug | "">("");
   const[vinculo, setVinculo] = useState<FiltroVinculo>("todos");
   const [personagemSelecionadoId, setPersonagemSelecionadoId] = useState<string | null>(null);
+  
+  const [acontecimentoId, setAcontecimentoId]= useState<string | null>(null);
+  const [paginaElenco, setPagElenco] = useState(1);
 
-  const {resultado, carregando, erro} = usePersonagens(nome, pagina);
+  const [pgPart, setPgPart]= useState(1);
+    
+  const {resultadoElenco, carregandoElenco, erroElenco} = useElencoAcontecimento(acontecimentoId, paginaElenco)
+  const {resultadoPersonagem, carregandoPersonagem, erroPersonagem} = usePersonagens(nome, pagina);
+  const {resultadoAcontecimento, carregandoAcontecimento, erroAcontecimento} = useListaAcontecimentos(obraSlug, pagina);
+  const {resultadoParticipacao, carregandoParticipacao, erroParticipacao} = useParticipacoes(obraSlug, pgPart);
+  const {personagensCatalogo, carregandoCatalogo, erroCatalogo} = useCatalogoPersonagens();
   
   function alterarObra(novoSlug: string){
     setObraSlug(novoSlug);
+    setPgPart(1);
     setPersonagemSelecionadoId(null);
 
     if(!novoSlug) {
@@ -80,13 +103,29 @@ export default function PaginaPersonagens() {
     setPag(1);
   }
 
-  const personagensPainel = (resultado?.itens ?? []).map((p) =>({
+  function abrirAcontecimento(id: string | null){
+    setAcontecimentoId(id);
+    setPagElenco(1);
+  }
+
+  const personagensPainel = (resultadoPersonagem?.itens ?? []).map((p) =>({
     id: p.id,
     slug: p.slug,
     nome: p.nome,
     descricao: p.descricaoPublica,
     vinculo: obraSlug !== "",
   }));
+
+  const acontecimentosPainel = (resultadoAcontecimento?.itens ?? []).map((a) => ({
+    id: a.id,
+    titulo: a.titulo,
+    categoria: a.categoria,
+    posicao: a.posicao,
+    descricao: a.descricao,
+    contemSpoiler: a.contemSpoiler
+  }));
+
+  const partPainel = mapearParticipacoes(resultadoParticipacao?.itens ?? [], personagensCatalogo);
 
   function filtrarPersonagens(){
     const termoBusca = nome.trim().toLocaleLowerCase("pt-BR");
@@ -116,22 +155,53 @@ export default function PaginaPersonagens() {
   return (
     <>
       <h1>Personagens e Participações</h1>
+      
       <section className="area-filtros">
         <FiltrosPersonagens nome={nome} obraSlug={obraSlug} obraSelecionada={obraSlug !== ""} vinculo={vinculo} obras={OBRAS} aoAlterarNome={alterarNome} aoAlterarObra={alterarObra} aoAlterarVinculo={alterarVinculo}/>
       </section>
+      
       <div className="paineis-personagens">
         <div className="coluna-personagens">
-          {carregando && <p>Carregando personagens...</p>}
-          {erro && <p role="alert">{erro}</p>}
-          {!carregando && !erro && resultado && (
+          {carregandoPersonagem && <p>Carregando personagens...</p>}
+          
+          {erroPersonagem && <p role="alert">{erroPersonagem}</p>}
+          
+          {!carregandoPersonagem && !erroPersonagem && resultadoPersonagem && (
             <>
               <PainelPersonagens personagens={personagensFiltrados} 
               obraSelecionada={obraSlug !== ""} aoSelecionarPersonagem={setPersonagemSelecionadoId} 
-              pagina={pagina} totalPag={resultado.meta.totalPag} voltarPag={() => setPag(pagina-1)} avancarPag={() => setPag(pagina + 1)}/>
+              pagina={pagina} totalPag={resultadoPersonagem.meta.totalPag} voltarPag={() => setPag(pagina-1)} avancarPag={() => setPag(pagina + 1)}/>
             </>
           )}
+
         </div>
-        <PainelParticipacaoObra obra={obraSelecionada ?? null} obraSeleciona={Boolean(slugExibir)}/>
+        
+        <div className="coluna-participacoes-acontecimentos">
+          <div className="participacoes">
+            <PainelParticipacaoObra obra={obraSelecionada ?? null} obraSeleciona={Boolean(slugExibir)} participacoes={partPainel} 
+            carregandoParticipacoes={carregandoParticipacao || carregandoCatalogo} erroParticipacoes={erroParticipacao ?? erroCatalogo}
+            pagina={pgPart} totalPag={resultadoParticipacao?.meta.totalPaginas ?? 0}
+            voltarPag={() => {
+              setPgPart((atual) => atual - 1);
+            }}
+            avancarPag={() => {
+              setPgPart((atual) => atual + 1);
+            }}/>
+            <div className="acontecimentos">
+              {carregandoAcontecimento && <p>Carregando acontecimentos...</p>}
+            
+              {erroAcontecimento && <p role="alert">{erroAcontecimento}</p>}
+              
+              {!carregandoAcontecimento && !erroAcontecimento && resultadoAcontecimento && (
+                <>
+                  <PainelAcontecimentos acontecimentos={acontecimentosPainel} acontecimentoAbertoId={acontecimentoId} aoAbrirAcontecimento={abrirAcontecimento}
+                    resultadoElenco={resultadoElenco} carregandoElenco={carregandoElenco} erroElenco={erroElenco}
+                    pagina={1} totalPag={1} voltarPag={() => {}} avancarPag={() => {}} />
+                </>
+              )}
+            </div>
+          </div>
+        </div>
       </div>
     </>
   );
