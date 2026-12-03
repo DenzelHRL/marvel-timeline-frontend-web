@@ -1,0 +1,63 @@
+"use client"
+
+import { useState } from "react";
+
+type FormComentarioProps = {
+    onEnviar: (texto: string, contemSpoiler: boolean) => void;
+}
+
+export function FormComentario({onEnviar}: FormComentarioProps) {
+    const [texto, setTexto] = useState("");
+    const [contemSpoiler, setSpoiler] = useState(false);
+    const [erro, setErro] = useState("");
+
+    async function enviar(){
+        const limpo = texto.trim();
+        if(limpo.length < 3 || limpo.length > 1000){
+            setErro("O comentário deve ter entre 3 e 1000 caracteres");
+            return;
+        }
+
+        setErro("");
+        try{
+            await onEnviar(limpo, contemSpoiler);
+            setTexto("");
+            setSpoiler(false);
+        } catch(e){
+            setErro((e as Error).message || "Erro ao comentar");
+        }
+    }
+
+    return (
+        <div>
+            <textarea 
+                className="form-comentario-texto"
+                aria-label="Comentário"
+                placeholder="Escreva algo..."
+                value={texto}
+                onChange={(e) => setTexto(e.target.value)}
+            />
+
+            {erro && (
+                <p className="form-comentario-erro" role="alert">{erro}</p>
+            )}
+
+            <div className="form-comentario-rodape">
+                <div className="form-comentario-esquerda">
+                    <span className="comentario-contador">
+                        {texto.length}/1000
+                    </span>
+                    <button type="button"
+                      aria-pressed={contemSpoiler}
+                      className={contemSpoiler ? "spoilerBotao" : "spoilerBotaoSoQueNao"}
+                      onClick={() => setSpoiler(!contemSpoiler)}>
+                        SPOILER
+                    </button>
+                </div>
+                <button type="button" className="botao-revelar" onClick={enviar}>
+                    Enviar
+                </button>
+            </div>
+        </div>
+    )
+}

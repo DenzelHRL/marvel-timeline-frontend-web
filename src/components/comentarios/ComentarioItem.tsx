@@ -15,7 +15,12 @@ export function ComentarioItem({ id, texto, spoiler }: ComentarioItemProps) {
   const oculto = spoiler && revelado=== null;
 
   async function revelar(){
-    setRevelado(await revelarTexto(id))
+    const textoCerto = await revelarTexto(id).catch(() => null);
+    if(textoCerto === null)
+      alert("Erro ao revelar o spoiler");
+    else{
+      setRevelado(textoCerto);
+    }
   }
 
   return (

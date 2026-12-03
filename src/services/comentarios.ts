@@ -37,7 +37,7 @@ export async function buscarComentariosObra(slug: string, pagina: number) {
 }
 
 export async function revelarTexto(id: string) {
-    const resposta = await fetch(`api/p1/comentarios/${encodeURIComponent(id)}?revelarSpoilers=true`, {cache: "no-store"});
+    const resposta = await fetch(`/api/p1/comentarios/${encodeURIComponent(id)}?revelarSpoilers=true`, {cache: "no-store"});
  
     if (!resposta.ok) {
         throw new Error(`Erro ao consultar a API. HTTP ${resposta.status}`);
@@ -45,4 +45,27 @@ export async function revelarTexto(id: string) {
 
     const comentario: ComentarioApi = await resposta.json();
     return comentario.texto;
+}
+
+export async function postComentario(obraId: string, texto: string, contemSpoiler: boolean) {
+    const resposta = await fetch(`/api/p1/obras/${encodeURIComponent(obraId)}/comentarios`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI4OTY2ZmY3NS05MGY3LTQ3MDQtOGViYy1iOTI2MDcyNDk4OGQiLCJpYXQiOjE3OTYyNjM1MDksImV4cCI6MTc5NjI2NzEwOX0.kXlQ5XzOntFVHBGqXTz6HlZ-iqpw3cr7NAsAObg8dc4`,
+        },//Token provisório pra teste
+        body: JSON.stringify({ texto, contemSpoiler }),
+    });
+    if(resposta.status === 401){
+        throw new Error("Sem autorização.");//seria leuma boao ferecer a tela de login depois
+    }
+    if(resposta.status === 403){
+        throw new Error("Sem permissão.");
+    }
+    if(!resposta.ok){
+        const corpo = await resposta.json().catch(() => null)
+        const msg = Array.isArray(corpo?.message) ? corpo.message.join(" ") : corpo?.message
+        throw new Error(msg ?? `Erro ao comentar. HTTP ${resposta.status}`);
+    }
+    return resposta.json()
 }
