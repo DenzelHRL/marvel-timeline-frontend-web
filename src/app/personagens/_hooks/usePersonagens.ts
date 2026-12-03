@@ -1,24 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import {listarPersonagens} from "../_services/personagens";
-
-type PersonagemApi ={
-    id: string;
-    slug: string;
-    nome: string;
-    descricaoPublica: string | null;
-    imagemUrl: string | null;
-};
-
-type ListaPersonagensApi ={
-    itens: PersonagemApi[];
-    meta: {
-        pagina: number;
-        limite: number;
-        total: number;
-        totalPag: number;
-    };
-};
+import {ListaPersonagensApi} from "../types"
 
 export function usePersonagens(nome: string, pagina: number){
     const [resultadoPersonagem, setResultado]= useState<ListaPersonagensApi | null>(null);
