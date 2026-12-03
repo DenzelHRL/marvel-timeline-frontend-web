@@ -1,0 +1,138 @@
+"use client";
+import { useState } from "react";
+import PainelPersonagens from "./_components/PainelPersonagens";
+import FiltrosPersonagens from "./_components/FiltrosPersonagens";
+import PainelParticipacaoObra from "./_components/PainelParticipacaoObra";
+import { usePersonagens } from "./_hooks/usePersonagens";
+import "./_components/personagens.css";
+
+type FiltroVinculo = "todos" | "vinculado" | "sem-vinculo";
+type ObraSlug = (typeof OBRAS)[number]["slug"];
+
+// Por enquanto vai ficar mockado msm 👌
+const OBRAS = [
+  { slug: "os-vingadores", titulo: "Os Vingadores (2012)" },
+  { slug: "vingadores-guerra-infinita", titulo: "Vingadores: Guerra Infinita" },
+  { slug: "thor", titulo: "Thor (2011)" },
+];
+
+const DADOS_DAS_OBRAS = {
+  "os-vingadores": {
+    titulo: "Os Vingadores",
+    ano: 2012,
+    tipo: "Filme",
+    resumo:
+      "Os heróis se unem pela primeira vez para enfrentar a invasão Chitauri em Nova York.",
+    personagensPrincipais: [
+      { id: "tony-stark", nome: "Tony Stark" },
+      { id: "steve-rogers", nome: "Steve Rogers" },
+      { id: "natasha-romanoff", nome: "Natasha Romanoff" },
+      { id: "thor", nome: "Thor" },
+    ],
+    acontecimentos: [
+      { id: "formacao", titulo: "Formação dos Vingadores" },
+      { id: "batalha", titulo: "Batalha de Nova York" },
+    ],
+  },
+  "thor": {
+    titulo: "Thor",
+    ano: 2011,
+    tipo: "Filme",
+    resumo:
+      "Thor é afastado de Asgard e enviado à Terra, onde precisa aprender a agir sem seus poderes.",
+    personagensPrincipais: [
+      { id: "thor", nome: "Thor" },
+    ],
+    acontecimentos: [
+      { id: "exilio", titulo: "Thor é enviado à Terra" },
+    ],
+  },
+};// Remover depois do teste :D
+
+export default function PaginaPersonagens() {
+  const [nome, setNome]= useState("");
+  const [pagina, setPag] = useState(1);
+
+  const[obraSlug, setObraSlug] = useState<ObraSlug | "">("");
+  const[vinculo, setVinculo] = useState<FiltroVinculo>("todos");
+  const [personagemSelecionadoId, setPersonagemSelecionadoId] = useState<string | null>(null);
+
+  const {resultado, carregando, erro} = usePersonagens(nome, pagina);
+  
+  function alterarObra(novoSlug: string){
+    setObraSlug(novoSlug);
+    setPersonagemSelecionadoId(null);
+
+    if(!novoSlug) {
+      setVinculo("todos");
+    }
+  }
+  
+  function alterarVinculo(novoVinculo: FiltroVinculo){
+    if(!obraSlug) return;
+    setPersonagemSelecionadoId(null);
+    
+    setVinculo(novoVinculo);
+  }
+
+  function alterarNome(novoNome: string){
+    setNome(novoNome);
+    setPag(1);
+  }
+
+  const personagensPainel = (resultado?.itens ?? []).map((p) =>({
+    id: p.id,
+    slug: p.slug,
+    nome: p.nome,
+    descricao: p.descricaoPublica,
+    vinculo: obraSlug !== "",
+  }));
+
+  function filtrarPersonagens(){
+    const termoBusca = nome.trim().toLocaleLowerCase("pt-BR");
+    const correspondeAoNome = personagensPainel.filter((p) => p.nome.toLocaleLowerCase("pt-BR").includes(termoBusca))
+    
+    const temVinculoNaObra = correspondeAoNome.map((p) =>{
+      const vinculado = p.vinculo;
+      
+      return {...p, vinculo: vinculado}
+    });
+      
+    const correspondeAoFiltroDeVinculo = temVinculoNaObra.filter((p) => vinculo === "todos" || (vinculo === "vinculado" && p.vinculo) || (vinculo === "sem-vinculo" && !p.vinculo))
+    
+    return correspondeAoFiltroDeVinculo; 
+  }
+
+  const personagensFiltrados = filtrarPersonagens()
+
+  const personagemSelecionado = personagensPainel.find((p) => p.slug === personagemSelecionadoId);
+  const primeiraObraPersonagem= OBRAS.find((o) => o.slug === personagemSelecionado?.slug[0]);
+  const personagemParticipa= obraSlug!== "" && personagemSelecionado?.vinculo;
+
+  const slugExibir = personagemParticipa ? obraSlug : primeiraObraPersonagem || obraSlug;
+
+  const obraSelecionada = slugExibir ? DADOS_DAS_OBRAS[slugExibir as keyof typeof DADOS_DAS_OBRAS] : null;
+  
+  return (
+    <>
+      <h1>Personagens e Participações</h1>
+      <section className="area-filtros">
+        <FiltrosPersonagens nome={nome} obraSlug={obraSlug} obraSelecionada={obraSlug !== ""} vinculo={vinculo} obras={OBRAS} aoAlterarNome={alterarNome} aoAlterarObra={alterarObra} aoAlterarVinculo={alterarVinculo}/>
+      </section>
+      <div className="paineis-personagens">
+        <div className="coluna-personagens">
+          {carregando && <p>Carregando personagens...</p>}
+          {erro && <p role="alert">{erro}</p>}
+          {!carregando && !erro && resultado && (
+            <>
+              <PainelPersonagens personagens={personagensFiltrados} 
+              obraSelecionada={obraSlug !== ""} aoSelecionarPersonagem={setPersonagemSelecionadoId} 
+              pagina={pagina} totalPag={resultado.meta.totalPag} voltarPag={() => setPag(pagina-1)} avancarPag={() => setPag(pagina + 1)}/>
+            </>
+          )}
+        </div>
+        <PainelParticipacaoObra obra={obraSelecionada ?? null} obraSeleciona={Boolean(slugExibir)}/>
+      </div>
+    </>
+  );
+}
