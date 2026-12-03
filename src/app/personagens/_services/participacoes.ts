@@ -1,19 +1,17 @@
 import {api} from "#lib/api/client";
+import { ListaParticipacoesApi } from "../types";
 
-type ParticipacaoApi ={
-    papel: string;
-    presencaESpoiler: string;
-    nome: string;
-    slug: string;
-    incluirSpoilers: boolean;
+async function listarParticipacoes(obraSlug: string, pagina: number, limite: number, signal: AbortSignal): Promise<ListaParticipacoesApi>{
+    
+    const response = await api.get<ListaParticipacoesApi>(`/obras/${obraSlug}/participacoes`, {
+        params: {
+            pagina,
+            limite
+        },
+        signal
+    });
+    
+    return response.data;
 }
 
-type ListaParticipacoesApi ={
-    itens: ParticipacaoApi[];
-    meta: {
-        pagina: number;
-        limite: number;
-        total: number;
-        totalPag: number;
-    };
-}
+export default listarParticipacoes;

@@ -1,30 +1,28 @@
 import "./participacao.css";
-
-type PersonagemResumo ={
-    id: string;
-    nome: string;   
-};
-
-type AcontecimentoResumo = {
-    id: string;
-    titulo: string;
-};
+import {ParticipacaoPainel} from "../types";
+import BotaoPaginacao from "./BotaoPaginacao";
 
 type ObraPainel = {
     titulo: string;
     ano: number;
     tipo: string;
     resumo: string;
-    personagensPrincipais: PersonagemResumo[];
-    acontecimentos: AcontecimentoResumo[];
 };
 
 type PainelProps = {
     obra: ObraPainel | null;
     obraSeleciona: boolean;
+    participacoes: ParticipacaoPainel[];
+    carregandoParticipacoes: boolean;
+    erroParticipacoes: string | null;
+    pagina: number;
+    totalPag: number;
+    voltarPag: () => void;
+    avancarPag: () => void;
 }
 
-function PainelParticipacaoObra({obra, obraSeleciona}: PainelProps){
+function PainelParticipacaoObra({obra, obraSeleciona, participacoes, carregandoParticipacoes, 
+    erroParticipacoes, pagina, totalPag, voltarPag, avancarPag}: PainelProps){
     if(!obra){
         return(
             <section className="painel-participacao-obra">
@@ -49,13 +47,29 @@ function PainelParticipacaoObra({obra, obraSeleciona}: PainelProps){
             </div>
             <div className="personagens-obra">
                 <h4>Personagens na obra</h4>
-                <ul>
-                    {obra.personagensPrincipais.map((p) => (
-                        <li key={p.id}>
-                            {p.nome}
-                        </li>
-                    ))}
-                </ul>
+                {carregandoParticipacoes && ( <p>Carregando participações...</p>)}
+
+                {erroParticipacoes && ( <p role="alert">{erroParticipacoes}</p>)}
+
+                {!carregandoParticipacoes && !erroParticipacoes && participacoes.length === 0 && (
+                    <p>Nenhuma participação encontrada.</p>
+                )}
+
+                {!carregandoParticipacoes && !erroParticipacoes && participacoes.length > 0 && (
+                    <>
+                        <ul>
+                            {participacoes.map((part) => (
+                                <li key={part.id}>
+                                    <strong>{part.nome}</strong>
+                                    {" – "}
+                                    {part.papel}
+                                </li>
+                            ))}
+                        </ul>
+                        <BotaoPaginacao pagina={pagina} totalPag={totalPag} voltarPag={voltarPag} avancarPag={avancarPag}/>
+                    </>
+                )}
+                
             </div>
         </section>
     );

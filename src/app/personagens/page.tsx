@@ -7,6 +7,9 @@ import { usePersonagens } from "./_hooks/usePersonagens";
 import PainelAcontecimentos from "./_components/PainelAcontecimentos";
 import { useListaAcontecimentos } from "./_hooks/useListaAcontecimentos";
 import { useElencoAcontecimento } from "./_hooks/useElencoAcontecimentos";
+import useParticipacoes from "./_hooks/useParticipacoes";
+import useCatalogoPersonagens from "./_hooks/useCatalogoPersonagens";
+import { mapearParticipacoes } from "./_data/mapearParticipacoes";
 
 
 type FiltroVinculo = "todos" | "vinculado" | "sem-vinculo";
@@ -50,6 +53,13 @@ const DADOS_DAS_OBRAS = {
       { id: "exilio", titulo: "Thor é enviado à Terra" },
     ],
   },
+  "vingadores-guerra-infinita":{
+    titulo: 'Vingadores: Guerra Infinita',
+    ano: 2018,
+    tipo: 'FILME',
+    resumo:
+      'Heróis de vários lugares se unem para impedir que Thanos reúna as Joias do Infinito.',
+  }
 };// Remover depois do teste :D
 
 export default function PaginaPersonagens() {
@@ -62,13 +72,18 @@ export default function PaginaPersonagens() {
   
   const [acontecimentoId, setAcontecimentoId]= useState<string | null>(null);
   const [paginaElenco, setPagElenco] = useState(1);
+
+  const [pgPart, setPgPart]= useState(1);
     
   const {resultadoElenco, carregandoElenco, erroElenco} = useElencoAcontecimento(acontecimentoId, paginaElenco)
   const {resultadoPersonagem, carregandoPersonagem, erroPersonagem} = usePersonagens(nome, pagina);
   const {resultadoAcontecimento, carregandoAcontecimento, erroAcontecimento} = useListaAcontecimentos(obraSlug, pagina);
+  const {resultadoParticipacao, carregandoParticipacao, erroParticipacao} = useParticipacoes(obraSlug, pgPart);
+  const {personagensCatalogo, carregandoCatalogo, erroCatalogo} = useCatalogoPersonagens();
   
   function alterarObra(novoSlug: string){
     setObraSlug(novoSlug);
+    setPgPart(1);
     setPersonagemSelecionadoId(null);
 
     if(!novoSlug) {
@@ -108,7 +123,9 @@ export default function PaginaPersonagens() {
     posicao: a.posicao,
     descricao: a.descricao,
     contemSpoiler: a.contemSpoiler
-  }))
+  }));
+
+  const partPainel = mapearParticipacoes(resultadoParticipacao?.itens ?? [], personagensCatalogo);
 
   function filtrarPersonagens(){
     const termoBusca = nome.trim().toLocaleLowerCase("pt-BR");
@@ -161,7 +178,15 @@ export default function PaginaPersonagens() {
         
         <div className="coluna-participacoes-acontecimentos">
           <div className="participacoes">
-            <PainelParticipacaoObra obra={obraSelecionada ?? null} obraSeleciona={Boolean(slugExibir)}/>
+            <PainelParticipacaoObra obra={obraSelecionada ?? null} obraSeleciona={Boolean(slugExibir)} participacoes={partPainel} 
+            carregandoParticipacoes={carregandoParticipacao || carregandoCatalogo} erroParticipacoes={erroParticipacao ?? erroCatalogo}
+            pagina={pgPart} totalPag={resultadoParticipacao?.meta.totalPaginas ?? 0}
+            voltarPag={() => {
+              setPgPart((atual) => atual - 1);
+            }}
+            avancarPag={() => {
+              setPgPart((atual) => atual + 1);
+            }}/>
             <div className="acontecimentos">
               {carregandoAcontecimento && <p>Carregando acontecimentos...</p>}
             
