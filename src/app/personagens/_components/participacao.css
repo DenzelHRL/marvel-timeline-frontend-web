@@ -1,0 +1,40 @@
+.painel-participacao-obra {
+  min-width: 0;
+  padding: 16px;
+
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.painel-participacao-obra h2 {
+  margin: 0 0 16px;
+  font-size: 2rem;
+}
+
+.painel-participacao-obra{
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.painel-participacao-obra h2 {
+  font-size: 1.5rem;
+}
+
+.informacao-obra,
+.personagens-obra {
+  margin-bottom: 20px;
+}
+
+.informacao-obra h3,
+.personagens-obra h4,
+.acontecimentos h4 {
+  margin: 0 0 8px;
+}
+
+.personagens-obra ul,
+.acontecimentos ul {
+  margin: 0;
+  padding-left: 20px;
+}
