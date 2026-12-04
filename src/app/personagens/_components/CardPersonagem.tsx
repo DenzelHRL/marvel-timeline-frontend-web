@@ -42,7 +42,6 @@ export default function CardPersonagem({personagem, obraSelecionada, selecionado
                             Editar
                         </button>
                     )}
-                    {}
                 </>
             )}
         </Card>
