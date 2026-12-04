@@ -12,7 +12,9 @@ import useCatalogoPersonagens from "./_hooks/useCatalogoPersonagens";
 import { mapearParticipacoes } from "./_data/mapearParticipacoes";
 import { useAuth } from "@/contexts/AuthContext";
 import FormPersonagem from "./_components/FormPersonagem";
+import FormParticipacao from "./_components/FormParticipacao";
 import { useCriacaoEdicao } from "./_hooks/useCriacaoEdicao";
+import { useVincularEditar } from "./_hooks/useVincularEditar";
 
 
 type FiltroVinculo = "todos" | "vinculado" | "sem-vinculo";
@@ -68,8 +70,9 @@ const DADOS_DAS_OBRAS = {
 export default function PaginaPersonagens() {
   const { account, isLoading, hasPermission } = useAuth();
   const ehAdmin = !isLoading && account?.perfis.includes("ADMIN");
-  const podeCriar = ehAdmin && hasPermission("personagens:criar");
-  const podeEditar = ehAdmin && hasPermission("personagens:editar");
+  const podeCriarPersonagem = ehAdmin && hasPermission("personagens:criar");
+  const podeEditarPersonagem = ehAdmin && hasPermission("personagens:editar");
+  const podeEditarParticipacao = ehAdmin && hasPermission("participacoes:editar");
 
   const [nome, setNome]= useState("");
   const [pagina, setPag] = useState(1);
@@ -84,11 +87,12 @@ export default function PaginaPersonagens() {
   const [pgPart, setPgPart]= useState(1);
 
   const [versaoPersonagens, setVersaoPersonagens] = useState(0);
+  const [versaoParticipacoes, setVersaoParticipacoes] = useState(0);
     
   const {resultadoElenco, carregandoElenco, erroElenco} = useElencoAcontecimento(acontecimentoId, paginaElenco)
-  const {resultadoPersonagem, carregandoPersonagem, erroPersonagem} = usePersonagens(nome, pagina);
+  const {resultadoPersonagem, carregandoPersonagem, erroPersonagem} = usePersonagens(nome, pagina, versaoPersonagens);
   const {resultadoAcontecimento, carregandoAcontecimento, erroAcontecimento} = useListaAcontecimentos(obraSlug, pagina);
-  const {resultadoParticipacao, carregandoParticipacao, erroParticipacao} = useParticipacoes(obraSlug, pgPart);
+  const {resultadoParticipacao, carregandoParticipacao, erroParticipacao} = useParticipacoes(obraSlug, pgPart, versaoParticipacoes);
   const {personagensCatalogo, carregandoCatalogo, erroCatalogo} = useCatalogoPersonagens();
   
   function alterarObra(novoSlug: string){
@@ -135,15 +139,30 @@ export default function PaginaPersonagens() {
     contemSpoiler: a.contemSpoiler
   }));
 
-  const edicao = useCriacaoEdicao(() => {
+  const edicaoPersonagem = useCriacaoEdicao(() => {
     setVersaoPersonagens((v) => v+1);
   })
 
-  function editarPorId(id: string){
+  const edicaoParticipacao = useVincularEditar(() =>{
+    setVersaoParticipacoes((v) => v+1)
+  })
+
+  const obraLista = resultadoParticipacao?.obra;
+  const obraId = obraLista?.slug === obraSlug ? obraLista.id : undefined;
+
+  function editarPersonagemPorId(id: string){
     const personagem = resultadoPersonagem?.itens.find((i) => i.id === id);
 
     if(personagem){
-      edicao.abrirEdicao(personagem);
+      edicaoPersonagem.abrirEdicao(personagem);
+    }
+  }
+
+  function editarParticipacaoPorId(id: string){
+    const participacao = resultadoParticipacao?.itens.find((i) => i.id === id);
+
+    if(participacao && participacao.obraId === obraId){
+      edicaoParticipacao.abrirEdicao(participacao);
     }
   }
 
@@ -177,12 +196,12 @@ export default function PaginaPersonagens() {
   return (
     <>
       <h1>Personagens e Participações</h1>
-      {podeCriar && (<section className="area-criacao">
-        <button type="button" onClick={edicao.abrirCriacao} >Adicionar Personagem</button>
-          {edicao.formAberto && 
+      {podeCriarPersonagem && (<section className="area-criacao">
+        <button type="button" onClick={edicaoPersonagem.abrirCriacao} >Adicionar Personagem</button>
+          {edicaoPersonagem.formAberto && 
           (
-            <FormPersonagem key={edicao.personagemEmEdicao?.id ?? "novo"} aberto={edicao.formAberto} 
-              personagem={edicao.personagemEmEdicao} salvar={edicao.salvarPersonagem} alterarAbertura={edicao.alterarAbertura}
+            <FormPersonagem key={edicaoPersonagem.personagemEmEdicao?.id ?? "novo"} aberto={edicaoPersonagem.formAberto} 
+              personagem={edicaoPersonagem.personagemEmEdicao} salvar={edicaoPersonagem.salvarPersonagem} alterarAbertura={edicaoPersonagem.alterarAbertura}
             />
           )}
       </section>)}
@@ -201,7 +220,7 @@ export default function PaginaPersonagens() {
               <PainelPersonagens personagens={personagensFiltrados} 
               obraSelecionada={obraSlug !== ""} aoSelecionarPersonagem={setPersonagemSelecionadoId} 
               pagina={pagina} totalPag={resultadoPersonagem.meta.totalPag} voltarPag={() => setPag(pagina-1)} avancarPag={() => setPag(pagina + 1)}
-              aoEditar={podeEditar ? editarPorId : undefined}/>
+              aoEditar={podeEditarPersonagem ? editarPersonagemPorId : undefined}/>
             </>
           )}
 
@@ -210,14 +229,23 @@ export default function PaginaPersonagens() {
         <div className="coluna-participacoes-acontecimentos">
           <div className="participacoes">
             <PainelParticipacaoObra obra={obraSelecionada ?? null} obraSeleciona={Boolean(slugExibir)} participacoes={partPainel} 
-            carregandoParticipacoes={carregandoParticipacao || carregandoCatalogo} erroParticipacoes={erroParticipacao ?? erroCatalogo}
-            pagina={pgPart} totalPag={resultadoParticipacao?.meta.totalPaginas ?? 0}
-            voltarPag={() => {
-              setPgPart((atual) => atual - 1);
-            }}
-            avancarPag={() => {
-              setPgPart((atual) => atual + 1);
-            }}/>
+              carregandoParticipacoes={carregandoParticipacao || carregandoCatalogo} erroParticipacoes={erroParticipacao ?? erroCatalogo}
+              pagina={pgPart} totalPag={resultadoParticipacao?.meta.totalPaginas ?? 0}
+              voltarPag={() => {
+                setPgPart((atual) => atual - 1);
+              }}
+              avancarPag={() => {
+                setPgPart((atual) => atual + 1);
+              }}
+              aoVincular={podeEditarParticipacao && obraId ? edicaoParticipacao.abrirCriacao : undefined}
+              aoEditar={podeEditarParticipacao && obraId ? editarParticipacaoPorId : undefined}
+            />
+            {podeEditarParticipacao && obraId && obraLista && edicaoParticipacao.formAberto && (
+              <FormParticipacao key={edicaoParticipacao.participacaoEmEdicao?.id ?? obraId} aberto={edicaoParticipacao.formAberto}
+                obraId={obraId} personagens={personagensCatalogo} participacao={edicaoParticipacao.participacaoEmEdicao}
+                alterarAbertura={edicaoParticipacao.alterarAbertura} salvar={edicaoParticipacao.salvarParticipacao}
+              />
+            )}
             <div className="acontecimentos">
               {carregandoAcontecimento && <p>Carregando acontecimentos...</p>}
             
