@@ -2,10 +2,10 @@ import { MapaMultiverso } from "../../../components/mapa/MapaMultiverso";
 import { buscarEtapasDaTrilha, listarTrilhas } from "../../../services/trilhas";
 import { BarraProgresso } from "../../../components/mapa/BarraProgresso";
 import { buscarResumoProgresso, listarObrasConcluidas } from "../../../services/progresso";
-import { cookies } from "next/headers";
 import Form from "next/form";
 import Link from "next/link";
 import styles from "../../../components/mapa/mapa.module.css";
+import { getSessionToken } from "@/lib/auth-server";
 
 type MapaPageProps = {
   searchParams: Promise<{
@@ -28,7 +28,7 @@ export default async function MapaPage({ searchParams }: MapaPageProps) {
   ? await buscarEtapasDaTrilha(ativa.slug, paginaAtual, 3).catch(() => null)
   : null;
   
-  const token = (await cookies()).get("token")?.value;
+  const token = await getSessionToken();
 
   const [progresso, obrasConcluidas] = ativa && token
   ? await Promise.all([
