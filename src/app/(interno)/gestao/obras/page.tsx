@@ -1,163 +1,322 @@
 "use client";
 
-import { useState } from "react";
+import axios from "axios";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { DataTable, type Coluna } from "@/components/DataTable";
 import { FormModalObra, type ObraFormDados } from "@/components/FormModalObra";
+import { useAuth } from "@/contexts/AuthContext";
+import {
+  alterarStatusObra,
+  atualizarObra,
+  criarObra,
+  listarObrasAdmin,
+  type Obra,
+} from "@/services/obras";
+import styles from "./gestao.module.css";
 
-type ObraLinha = {
-  id: string;
-  slug: string;
-  titulo: string;
-  tipo: "FILME" | "TEMPORADA";
-  anoLancamento: number;
-  resumoSemSpoiler: string;
-  imagemUrl: string;
-  serieId?: string;
-  numeroTemporada?: number;
-  status: string;
-};
-
-const colunas: Coluna<ObraLinha>[] = [
+const colunas: Coluna<Obra>[] = [
   { key: "titulo", header: "Titulo" },
   { key: "tipo", header: "Tipo" },
   { key: "anoLancamento", header: "Ano" },
   { key: "status", header: "Status" },
 ];
 
-const obrasExemplo: ObraLinha[] = [
-  {
-    id: "1",
-    slug: "homem-de-ferro-2008",
-    titulo: "Homem de Ferro",
-    tipo: "FILME",
-    anoLancamento: 2008,
-    resumoSemSpoiler: "Tony Stark cria uma armadura para escapar de um cativeiro.",
-    imagemUrl: "",
-    status: "PUBLICADA",
-  },
-  {
-    id: "2",
-    slug: "loki-temporada-1",
-    titulo: "Loki - Temporada 1",
-    tipo: "TEMPORADA",
-    anoLancamento: 2021,
-    resumoSemSpoiler: "Loki e levado por uma organizacao que controla a linha do tempo.",
-    imagemUrl: "",
-    serieId: "serie-loki",
-    numeroTemporada: 1,
-    status: "RASCUNHO",
-  },
-  {
-    id: "3",
-    slug: "os-vingadores-2012",
-    titulo: "Os Vingadores",
-    tipo: "FILME",
-    anoLancamento: 2012,
-    resumoSemSpoiler: "Os herois se reunem para defender a Terra.",
-    imagemUrl: "",
-    status: "ARQUIVADA",
-  },
-];
+function lerMensagemErro(err: unknown) {
+  if (axios.isAxiosError(err)) {
+    const msg = err.response?.data?.message;
+    if (Array.isArray(msg)) {
+      return msg.join(", ");
+    }
+    if (typeof msg === "string" && msg) {
+      return msg;
+    }
+  }
+  return "Nao foi possivel concluir a operacao.";
+}
 
 export default function GestaoObrasPage() {
-  const [obras, setObras] = useState(obrasExemplo);
+  const { hasPermission } = useAuth();
+  const podeEditar = hasPermission("obras:editar");
+  const podeCriar = hasPermission("obras:criar");
+
+  const [obras, setObras] = useState<Obra[]>([]);
+  const [tipo, setTipo] = useState("");
+  const [status, setStatus] = useState("");
   const [pagina, setPagina] = useState(1);
-  const [obraParaArquivar, setObraParaArquivar] = useState<ObraLinha | null>(null);
+  const [totalPaginas, setTotalPaginas] = useState(1);
+  const [carregando, setCarregando] = useState(true);
+  const [erroLista, setErroLista] = useState("");
+  const [erroAcao, setErroAcao] = useState("");
+  const [recarregar, setRecarregar] = useState(0);
+
+  const [obraParaStatus, setObraParaStatus] = useState<{
+    obra: Obra;
+    novoStatus: "PUBLICADA" | "ARQUIVADA";
+  } | null>(null);
   const [modalAberto, setModalAberto] = useState(false);
-  const [obraEmEdicao, setObraEmEdicao] = useState<ObraLinha | null>(null);
+  const [obraEmEdicao, setObraEmEdicao] = useState<ObraFormDados | null>(null);
 
-  const limite = 2;
-  const totalPaginas = Math.ceil(obras.length / limite);
+  const limite = 10;
 
-  const inicio = (pagina - 1) * limite;
-  const linhas = obras.slice(inicio, inicio + limite);
+  useEffect(() => {
+    if (!podeEditar) {
+      setCarregando(false);
+      return;
+    }
+
+    let cancelado = false;
+
+    async function buscar() {
+      setCarregando(true);
+      setErroLista("");
+
+      try {
+        const res = await listarObrasAdmin({
+          tipo: tipo ? (tipo as "FILME" | "TEMPORADA") : undefined,
+          status: status
+            ? (status as "RASCUNHO" | "PUBLICADA" | "ARQUIVADA")
+            : undefined,
+          pagina,
+          limite,
+        });
+
+        if (cancelado) return;
+
+        setObras(res.dados);
+        setTotalPaginas(res.totalPaginas);
+      } catch (err) {
+        if (cancelado) return;
+        setErroLista(lerMensagemErro(err));
+      } finally {
+        if (!cancelado) {
+          setCarregando(false);
+        }
+      }
+    }
+
+    buscar();
+
+    return () => {
+      cancelado = true;
+    };
+  }, [podeEditar, tipo, status, pagina, recarregar]);
 
   function abrirNovaObra() {
+    setErroAcao("");
     setObraEmEdicao(null);
     setModalAberto(true);
   }
 
-  function abrirEdicao(item: ObraLinha) {
-    setObraEmEdicao(item);
+  function abrirEdicao(item: Obra) {
+    setErroAcao("");
+    setObraEmEdicao({
+      id: item.id,
+      titulo: item.titulo,
+      slug: item.slug,
+      tipo: item.tipo,
+      anoLancamento: item.anoLancamento,
+      resumoSemSpoiler: item.resumoSemSpoiler,
+      resumoComSpoiler: item.resumoComSpoiler,
+      imagemUrl: item.imagemUrl || "",
+      serieId: item.serieId,
+      numeroTemporada: item.numeroTemporada,
+    });
     setModalAberto(true);
   }
 
-  function salvarObra(dados: ObraFormDados) {
+  async function salvarObra(dados: ObraFormDados) {
+    setErroAcao("");
+
     if (dados.id) {
-      setObras((atual) =>
-        atual.map((item) =>
-          item.id === dados.id
-            ? {
-                ...item,
-                ...dados,
-                serieId: dados.tipo === "TEMPORADA" ? dados.serieId : undefined,
-                numeroTemporada:
-                  dados.tipo === "TEMPORADA"
-                    ? dados.numeroTemporada
-                    : undefined,
-              }
-            : item
-        )
-      );
+      await atualizarObra(dados.id, {
+        titulo: dados.titulo,
+        slug: dados.slug,
+        tipo: dados.tipo,
+        anoLancamento: dados.anoLancamento,
+        resumoSemSpoiler: dados.resumoSemSpoiler,
+        resumoComSpoiler: dados.resumoComSpoiler || null,
+        imagemUrl: dados.imagemUrl || null,
+        serieId: dados.tipo === "TEMPORADA" ? dados.serieId : null,
+        numeroTemporada:
+          dados.tipo === "TEMPORADA" ? dados.numeroTemporada : null,
+      });
     } else {
-      const nova: ObraLinha = {
-        ...dados,
-        id: String(Date.now()),
-        status: "RASCUNHO",
-      };
-      setObras((atual) => [nova, ...atual]);
+      await criarObra({
+        titulo: dados.titulo,
+        slug: dados.slug,
+        tipo: dados.tipo,
+        anoLancamento: dados.anoLancamento,
+        resumoSemSpoiler: dados.resumoSemSpoiler,
+        resumoComSpoiler: dados.resumoComSpoiler || undefined,
+        imagemUrl: dados.imagemUrl || undefined,
+        serieId:
+          dados.tipo === "TEMPORADA" ? dados.serieId || undefined : undefined,
+        numeroTemporada:
+          dados.tipo === "TEMPORADA"
+            ? dados.numeroTemporada || undefined
+            : undefined,
+      });
       setPagina(1);
     }
 
     setModalAberto(false);
     setObraEmEdicao(null);
+    setRecarregar((n) => n + 1);
   }
 
-  function confirmarArquivamento() {
-    if (!obraParaArquivar) return;
+  async function confirmarMudancaStatus() {
+    if (!obraParaStatus) return;
 
-    setObras((atual) =>
-      atual.map((item) =>
-        item.id === obraParaArquivar.id
-          ? { ...item, status: "ARQUIVADA" }
-          : item
-      )
+    setErroAcao("");
+    try {
+      await alterarStatusObra(obraParaStatus.obra.id, obraParaStatus.novoStatus);
+      setObraParaStatus(null);
+      setRecarregar((n) => n + 1);
+    } catch (err) {
+      setErroAcao(lerMensagemErro(err));
+      setObraParaStatus(null);
+    }
+  }
+
+  if (!podeEditar) {
+    return (
+      <section className={styles.pagina}>
+        <div className={styles.estado}>
+          <h1>Acesso negado</h1>
+          <p>Voce nao tem permissao para gerenciar obras.</p>
+          <Link href="/obras" className={styles.link}>
+            Voltar para o catalogo
+          </Link>
+        </div>
+      </section>
     );
-    setObraParaArquivar(null);
   }
 
   return (
-    <main>
-      <h1>Gestao de obras</h1>
+    <section className={styles.pagina}>
+      <div className={styles.topo}>
+        <h1 className={styles.titulo}>Gestao de obras</h1>
 
-      <div>
-        <button type="button" onClick={abrirNovaObra}>
-          Nova obra
+        {podeCriar && (
+          <button
+            type="button"
+            className={styles.botaoPrincipal}
+            onClick={abrirNovaObra}
+          >
+            Nova obra
+          </button>
+        )}
+      </div>
+
+      <div className={styles.filtros}>
+        <label className={styles.campo}>
+          Tipo
+          <select
+            value={tipo}
+            onChange={(e) => {
+              setTipo(e.target.value);
+              setPagina(1);
+            }}
+          >
+            <option value="">Todos</option>
+            <option value="FILME">Filme</option>
+            <option value="TEMPORADA">Temporada</option>
+          </select>
+        </label>
+
+        <label className={styles.campo}>
+          Status
+          <select
+            value={status}
+            onChange={(e) => {
+              setStatus(e.target.value);
+              setPagina(1);
+            }}
+          >
+            <option value="">Todos</option>
+            <option value="RASCUNHO">Rascunho</option>
+            <option value="PUBLICADA">Publicada</option>
+            <option value="ARQUIVADA">Arquivada</option>
+          </select>
+        </label>
+
+        <button
+          type="button"
+          className={styles.botaoSecundario}
+          onClick={() => {
+            setTipo("");
+            setStatus("");
+            setPagina(1);
+          }}
+        >
+          Limpar
         </button>
       </div>
 
-      <DataTable
-        columns={colunas}
-        data={linhas}
-        pagina={pagina}
-        totalPaginas={totalPaginas}
-        onMudarPagina={setPagina}
-        renderAcoes={(item) => (
-          <>
-            <button type="button" onClick={() => abrirEdicao(item)}>
-              Editar
-            </button>{" "}
-            <button
-              type="button"
-              disabled={item.status === "ARQUIVADA"}
-              onClick={() => setObraParaArquivar(item)}
-            >
-              Arquivar
-            </button>
-          </>
-        )}
-      />
+      {erroAcao && (
+        <p className={styles.erro} role="alert">
+          {erroAcao}
+        </p>
+      )}
+
+      {carregando ? (
+        <p className={styles.estado}>Carregando obras...</p>
+      ) : erroLista ? (
+        <div className={styles.estado}>
+          <p>{erroLista}</p>
+          <button
+            type="button"
+            className={styles.botaoSecundario}
+            onClick={() => setRecarregar((n) => n + 1)}
+          >
+            Tentar novamente
+          </button>
+        </div>
+      ) : (
+        <DataTable
+          columns={colunas}
+          data={obras}
+          pagina={pagina}
+          totalPaginas={totalPaginas}
+          onMudarPagina={setPagina}
+          renderAcoes={(item) => (
+            <div className={styles.acoesLinha}>
+              <button
+                type="button"
+                className={styles.botaoSecundario}
+                onClick={() => abrirEdicao(item)}
+              >
+                Editar
+              </button>
+
+              {item.status !== "PUBLICADA" && (
+                <button
+                  type="button"
+                  className={styles.botaoSecundario}
+                  onClick={() =>
+                    setObraParaStatus({ obra: item, novoStatus: "PUBLICADA" })
+                  }
+                >
+                  Publicar
+                </button>
+              )}
+
+              <button
+                type="button"
+                className={styles.botaoSecundario}
+                disabled={item.status === "ARQUIVADA"}
+                onClick={() =>
+                  setObraParaStatus({ obra: item, novoStatus: "ARQUIVADA" })
+                }
+              >
+                Arquivar
+              </button>
+            </div>
+          )}
+        />
+      )}
 
       <FormModalObra
         aberto={modalAberto}
@@ -170,13 +329,23 @@ export default function GestaoObrasPage() {
       />
 
       <ConfirmDialog
-        aberto={obraParaArquivar !== null}
-        titulo="Arquivar obra"
-        mensagem={`Deseja arquivar "${obraParaArquivar?.titulo ?? ""}"?`}
-        textoConfirmar="Arquivar"
-        onCancelar={() => setObraParaArquivar(null)}
-        onConfirmar={confirmarArquivamento}
+        aberto={obraParaStatus !== null}
+        titulo={
+          obraParaStatus?.novoStatus === "PUBLICADA"
+            ? "Publicar obra"
+            : "Arquivar obra"
+        }
+        mensagem={
+          obraParaStatus?.novoStatus === "PUBLICADA"
+            ? `Deseja publicar "${obraParaStatus?.obra.titulo ?? ""}"?`
+            : `Deseja arquivar "${obraParaStatus?.obra.titulo ?? ""}"?`
+        }
+        textoConfirmar={
+          obraParaStatus?.novoStatus === "PUBLICADA" ? "Publicar" : "Arquivar"
+        }
+        onCancelar={() => setObraParaStatus(null)}
+        onConfirmar={confirmarMudancaStatus}
       />
-    </main>
+    </section>
   );
 }
