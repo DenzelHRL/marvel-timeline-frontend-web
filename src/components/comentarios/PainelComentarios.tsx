@@ -4,6 +4,8 @@ import { ComentarioItem } from "./ComentarioItem";
 import { useRouter } from "next/navigation";
 import { FormComentario } from "./FormComentario";
 import {postComentario} from "../../services/comentarios";
+import Link from "next/link";
+import { useAuth } from "../../contexts/AuthContext";
 
 type PainelComentariosProps = {
     comentarios: {
@@ -13,11 +15,14 @@ type PainelComentariosProps = {
     }[];
     slug: string;
     obraId: string;
+    tituloObra: string;
 };
 
-export function PainelComentarios({ slug, obraId, comentarios }: PainelComentariosProps) {
+export function PainelComentarios({ slug, obraId, comentarios, tituloObra }: PainelComentariosProps) {
 
     const router = useRouter();
+    const { hasPermission } = useAuth();
+
     async function comentar(texto: string, contemSpoiler: boolean) {
         await postComentario(obraId, texto, contemSpoiler);
         router.refresh();
@@ -26,13 +31,17 @@ export function PainelComentarios({ slug, obraId, comentarios }: PainelComentari
     return (
         <>
             <div className="obraLink">
-                <a href={`/obras/${slug}`}  className="nomeObraLink">
-                    <h3>← {slug}</h3>
-                </a>
+                <Link href={`/obras/${slug}`} className="nomeObraLink">
+                    <h3>← {tituloObra}</h3>
+                </Link>
             </div>
-            <div className="card-comentario">
-                <FormComentario onEnviar={comentar} />
-            </div>
+
+            {hasPermission("comentarios:criar") && (
+                <div className="card-comentario">
+                    <FormComentario onEnviar={comentar} />
+                </div>
+            )}
+            
             {comentarios.length === 0 ? (
                 <p className="comentario-texto">Nenhum comentário.</p>
             ) : (
