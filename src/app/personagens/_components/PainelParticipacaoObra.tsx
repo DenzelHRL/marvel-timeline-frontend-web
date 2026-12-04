@@ -1,6 +1,8 @@
 import "./participacao.css";
 import {ParticipacaoPainel} from "../types";
 import BotaoPaginacao from "./BotaoPaginacao";
+import { useState } from "react";
+import { DialogContent, DialogHeader, Dialog, DialogTitle, DialogDescription, DialogFooter } from "#components/ui/dialog";
 
 type ObraPainel = {
     titulo: string;
@@ -19,10 +21,15 @@ type PainelProps = {
     totalPag: number;
     voltarPag: () => void;
     avancarPag: () => void;
+    aoEditar?: (id: string) => void;
+    aoVincular?: () => void;
 }
 
 function PainelParticipacaoObra({obra, obraSeleciona, participacoes, carregandoParticipacoes, 
-    erroParticipacoes, pagina, totalPag, voltarPag, avancarPag}: PainelProps){
+    erroParticipacoes, pagina, totalPag, voltarPag, avancarPag, aoEditar, aoVincular}: PainelProps){
+    const [participacaoSelecionada, setParticipacaoSelecionada] = useState<ParticipacaoPainel | null>(null);
+
+    const podeAbrirAcoes = Boolean(aoEditar);
     if(!obra){
         return(
             <section className="painel-participacao-obra">
@@ -33,6 +40,42 @@ function PainelParticipacaoObra({obra, obraSeleciona, participacoes, carregandoP
                     <p>Selecione uma obra ou personagem para ver os detalhes.</p>
                 )}
             </section>
+        );
+    }
+
+    function popUp(){
+        return(
+            <Dialog open={participacaoSelecionada !== null && podeAbrirAcoes} onOpenChange={(aberto) => {if (!aberto) setParticipacaoSelecionada(null);}}>
+                {
+                    participacaoSelecionada  && (
+                        <DialogContent>
+                            <DialogHeader>
+                                
+                                <DialogTitle>
+                                    {participacaoSelecionada.nome}
+                                </DialogTitle>
+                                
+                                <DialogDescription>
+                                    {participacaoSelecionada.papel} • {obra?.titulo}
+                                </DialogDescription>
+                            
+                            </DialogHeader>
+
+                            <DialogFooter>
+                                {
+                                    aoEditar &&(
+                                        <button type="button" onClick={() => {const id = participacaoSelecionada.id; setParticipacaoSelecionada(null); aoEditar(id);}}>
+                                            Editar participação
+                                        </button>
+
+                                    )
+                                }
+                            </DialogFooter>
+                        </DialogContent>
+                    )
+                }
+            </Dialog>
+
         );
     }
     
@@ -60,7 +103,13 @@ function PainelParticipacaoObra({obra, obraSeleciona, participacoes, carregandoP
                         <ul>
                             {participacoes.map((part) => (
                                 <li key={part.id}>
-                                    <strong>{part.nome}</strong>
+                                    { podeAbrirAcoes ? (
+                                        <button type="button" aria-haspopup="dialog" onClick={() => {setParticipacaoSelecionada(part);}}>
+                                            {part.nome}
+                                        </button>
+                                    ) : (
+                                        <strong>{part.nome}</strong>
+                                    )}
                                     {" – "}
                                     {part.papel}
                                 </li>
@@ -69,8 +118,14 @@ function PainelParticipacaoObra({obra, obraSeleciona, participacoes, carregandoP
                         <BotaoPaginacao pagina={pagina} totalPag={totalPag} voltarPag={voltarPag} avancarPag={avancarPag}/>
                     </>
                 )}
-                
+
+                {aoVincular && (
+                    <button type="button" onClick={aoVincular}>
+                        Vincular personagem
+                    </button>
+                )}
             </div>
+            {popUp()}
         </section>
     );
 }
