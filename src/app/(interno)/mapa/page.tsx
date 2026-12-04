@@ -3,6 +3,8 @@ import { buscarEtapasDaTrilha, listarTrilhas } from "../../../services/trilhas";
 import { BarraProgresso } from "../../../components/mapa/BarraProgresso";
 import { buscarResumoProgresso, listarObrasConcluidas } from "../../../services/progresso";
 import { cookies } from "next/headers";
+import Form from "next/form";
+import Link from "next/link";
 import styles from "../../../components/mapa/mapa.module.css";
 
 type MapaPageProps = {
@@ -44,7 +46,7 @@ export default async function MapaPage({ searchParams }: MapaPageProps) {
 
       {trilhas && ativa && (
         <>
-          <form action="/mapa" method="get">
+          <Form action="/mapa">
             <label htmlFor="trilha">Trilha</label>
             <select id="trilha" name="trilha" defaultValue={ativa.slug}>
               {trilhas.map((item) => (
@@ -54,7 +56,7 @@ export default async function MapaPage({ searchParams }: MapaPageProps) {
               ))}
             </select>
             <button type="submit">Abrir trilha</button>
-          </form>
+          </Form>
           {progresso && <BarraProgresso {...progresso} />}
           {token && !progresso && (
             <p>Não foi possível carregar seu progresso.</p>
@@ -75,31 +77,40 @@ export default async function MapaPage({ searchParams }: MapaPageProps) {
             <p>Esta página não existe nesta trilha.</p>
           )}
 
-          <form action="/mapa" method="get" aria-label="Paginação do mapa">
-            <input type="hidden" name="trilha" value={ativa.slug} />
-
-            <button
-              type="submit"
-              name="pagina"
-              value={Math.min(mapa.pagina - 1, mapa.totalPaginas)}
-              disabled={mapa.pagina <= 1}
-            >
-              Anterior
-            </button>
+          <nav aria-label="Paginação do mapa">
+            {mapa.pagina > 1 ? (
+              <Link
+                href={{
+                  pathname: "/mapa",
+                  query: {
+                    trilha: ativa.slug,
+                    pagina: Math.min(mapa.pagina - 1, mapa.totalPaginas),
+                  },
+                }}
+              >
+                Anterior
+              </Link>
+            ) : (
+              <button type="button" disabled>Anterior</button>
+            )}
 
             {mapa.pagina <= mapa.totalPaginas && (
               <span> Página {mapa.pagina} de {mapa.totalPaginas} </span>
             )}
 
-            <button
-              type="submit"
-              name="pagina"
-              value={mapa.pagina + 1}
-              disabled={mapa.pagina >= mapa.totalPaginas}
-            >
-              Próximo
-            </button>
-          </form>
+            {mapa.pagina < mapa.totalPaginas ? (
+              <Link
+                href={{
+                  pathname: "/mapa",
+                  query: { trilha: ativa.slug, pagina: mapa.pagina + 1 },
+                }}
+              >
+                Próximo
+              </Link>
+            ) : (
+              <button type="button" disabled>Próximo</button>
+            )}
+          </nav>
         </>
       )}
       </>
