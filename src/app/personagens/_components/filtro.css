@@ -1,0 +1,38 @@
+.filtros-personagens{
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--card);
+}
+
+.filtros-titulo {
+    margin: 0;
+    align-self: center;
+}
+
+.filtros-personagens label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.filtros-personagens input,
+.filtros-personagens select {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 12px;
+
+  color: var(--foreground);
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.filtros-personagens select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

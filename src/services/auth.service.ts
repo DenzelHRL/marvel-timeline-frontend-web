@@ -1,5 +1,6 @@
 import {api} from "@/lib/api/client";
 
+//login
 export interface LoginRequest {
     email: string;
     senha: string;
@@ -43,7 +44,24 @@ export interface RegisterRequest{
 
 const limite_permissoes_pag = 50;
 
+//Cadastro
+export interface RegisterRequest {
+    nome: string;
+    email: string;
+    senha: string;
+}
+
+export interface RegisterResponse {
+    id: string;
+    nome: string;
+    email: string;
+    ativo: boolean;
+    criadoEm: string;
+}
+
 export const authService = {
+
+    //Login
     async login(credentials: LoginRequest): Promise <LoginResponse>{
         const response = await api.post<LoginResponse>(
             "/auth/login",
@@ -51,10 +69,6 @@ export const authService = {
         );
 
         return response.data;
-    },
-
-    async register(data: RegisterRequest): Promise<void>{
-        await api.post("/auth/cadastro", data);
     },
 
     async getAccount(): Promise<Account> {
@@ -89,4 +103,14 @@ export const authService = {
 
         return permissionCodes;
     },
+
+    //Cadastro
+    async register(dados: RegisterRequest): Promise<RegisterResponse> {
+        const response = await api.post<RegisterResponse>(
+            "/auth/cadastro",
+            dados
+        );
+
+        return response.data;
+    }
 };

@@ -1,6 +1,6 @@
 
 import axios, { type AxiosError } from "axios";
-import { getToken } from "@/lib/auth";
+import { getToken, removeToken } from "@/lib/auth";
 
 export const session_expired_event = "auth:session-expired";
 
@@ -26,7 +26,7 @@ api.interceptors.response.use(
         const isLoginRequest = url.endsWith("/auth/login");
 
         if(error.response?.status === 401 && !isLoginRequest && typeof window !== "undefined" && getToken()){
-            window.sessionStorage.removeItem("accessToken");
+            removeToken();
             window.dispatchEvent(new Event(session_expired_event));
         }
 
