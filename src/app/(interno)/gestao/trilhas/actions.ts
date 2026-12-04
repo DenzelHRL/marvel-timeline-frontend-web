@@ -2,11 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { criarTrilha,  adicionarEtapa, publicarTrilha, editarTrilha, editarEtapa, listarEtapasPublicadasDaTrilha, reordenarEtapas, removerEtapa, arquivarTrilha  } from "../../../../services/trilhas";
+import { cookies } from "next/headers";
 
-function obterTokenDeTeste() {
-  return process.env.NODE_ENV === "development"
-    ? process.env.MARVEL_DEV_ACCESS_TOKEN
-    : undefined;
+async function obterTokenDaSessao() {
+  return (await cookies()).get("token")?.value;
 }
 
 
@@ -31,13 +30,10 @@ export async function criarTrilhaAction(
     return { erro: "Preencha o nome, o slug e a descrição." };
   }
 
-  const token =
-    process.env.NODE_ENV === "development"
-      ? process.env.MARVEL_DEV_ACCESS_TOKEN
-      : undefined;
+  const token = await obterTokenDaSessao();
 
   if (!token) {
-    return { erro: "Token de teste indisponível." };
+    return { erro: "Faça login para criar uma trilha." };
   }
 
   try {
@@ -83,10 +79,10 @@ export async function adicionarEtapaAction(
     return { erro: "Selecione uma prioridade." };
   }
 
-  const token = obterTokenDeTeste();
+  const token = await obterTokenDaSessao();
 
   if (!token) {
-    return { erro: "Token de teste indisponível." };
+    return { erro: "Faça login para gerenciar trilhas." };
   }
 
   try {
@@ -122,10 +118,10 @@ export async function publicarTrilhaAction(
     return { erro: "Selecione uma trilha para publicar." };
   }
 
-  const token = obterTokenDeTeste();
+  const token = await obterTokenDaSessao();
 
   if (!token) {
-    return { erro: "Token de teste indisponível." };
+    return { erro: "Faça login para gerenciar trilhas." };
   }
 
   try {
@@ -159,10 +155,10 @@ export async function editarTrilhaAction(
     return { erro: "Informe o nome da trilha." };
   }
 
-  const token = obterTokenDeTeste();
+  const token = await obterTokenDaSessao();
 
   if (!token) {
-    return { erro: "Token de teste indisponível." };
+    return { erro: "Faça login para gerenciar trilhas." };
   }
 
   try {
@@ -211,10 +207,10 @@ export async function editarEtapaAction(
     return { erro: "Campo de justificativa inválido." };
   }
 
-  const token = obterTokenDeTeste();
+  const token = await obterTokenDaSessao();
 
   if (!token) {
-    return { erro: "Token de teste indisponível." };
+    return { erro: "Faça login para gerenciar trilhas." };
   }
 
   try {
@@ -254,10 +250,10 @@ export async function moverEtapaAction(
     return { erro: "Não foi possível identificar a etapa a mover." };
   }
 
-  const token = obterTokenDeTeste();
+  const token = await obterTokenDaSessao();
 
   if (!token) {
-    return { erro: "Token de teste indisponível." };
+    return { erro: "Faça login para gerenciar trilhas." };
   }
 
   try {
@@ -300,10 +296,10 @@ export async function removerEtapaAction(
     return { erro: "Não foi possível identificar a etapa a remover." };
   }
 
-  const token = obterTokenDeTeste();
+  const token = await obterTokenDaSessao();
 
   if (!token) {
-    return { erro: "Token de teste indisponível." };
+    return { erro: "Faça login para gerenciar trilhas." };
   }
 
   try {
@@ -331,10 +327,10 @@ export async function arquivarTrilhaAction(
     return { erro: "Não foi possível identificar a trilha." };
   }
 
-  const token = obterTokenDeTeste();
+  const token = await obterTokenDaSessao();
 
   if (!token) {
-    return { erro: "Token de teste indisponível." };
+    return { erro: "Faça login para gerenciar trilhas." };
   }
 
   try {
