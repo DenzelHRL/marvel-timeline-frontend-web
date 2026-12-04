@@ -1,0 +1,52 @@
+.caixa {
+  background-color: #202938;
+  color: #f2f3f5;
+  border: 1px solid #323e52;
+  border-radius: 8px;
+  padding: 16px;
+  font-family: system-ui, sans-serif;
+}
+
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabela th,
+.tabela td {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid #323e52;
+}
+
+.tabela th {
+  color: #c5cb83;
+  font-size: 14px;
+}
+
+.vazio {
+  margin: 0;
+  padding: 12px 0;
+}
+
+.paginacao {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  font-size: 14px;
+}
+
+.botao {
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid #c5cb83;
+  background-color: transparent;
+  color: #c5cb83;
+  cursor: pointer;
+}
+
+.botao:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

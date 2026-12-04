@@ -1,42 +1,3 @@
-.filtros-personagens{
-    display: flex;
-    align-items: end;
-    flex-wrap: wrap;
-    gap: 16px;
-    padding: 16px;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    background: var(--card);
-}
-
-.filtros-titulo {
-    margin: 0;
-    align-self: center;
-}
-
-.filtros-personagens label {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.filtros-personagens input,
-.filtros-personagens select {
-  width: 100%;
-  min-height: 42px;
-  padding: 8px 12px;
-
-  color: var(--foreground);
-  background: var(--background);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-}
-
-.filtros-personagens select:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
 .paineis-personagens {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
@@ -45,8 +6,7 @@
   align-items: start;
 }
 
-.painel-personagens,
-.painel-participacao-obra {
+.painel-personagens{
   min-width: 0;
   padding: 16px;
 
@@ -55,16 +15,9 @@
   border-radius: 12px;
 }
 
-.painel-personagens h2,
-.painel-participacao-obra h2 {
+.painel-personagens h2{
   margin: 0 0 16px;
   font-size: 2rem;
-}
-
-.painel-participacao-obra{
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
 }
 
 .personagens-container ul {
@@ -105,36 +58,11 @@
   min-width: 0;
 }
 
-.personagem-imagem {
-  width: 120px;
-  height: 100px;
-  flex-shrink: 0;
-  object-fit: cover;
-  border-radius: 8px;
-}
-
 .etiqueta-vinculo {
   flex-shrink: 0;
   padding: 6px 10px;
   border: 1px solid var(--border);
   border-radius: 999px;
-}
-
-.informacao-obra,
-.personagens-obra {
-  margin-bottom: 20px;
-}
-
-.informacao-obra h3,
-.personagens-obra h4,
-.acontecimentos h4 {
-  margin: 0 0 8px;
-}
-
-.personagens-obra ul,
-.acontecimentos ul {
-  margin: 0;
-  padding-left: 20px;
 }
 
 .paginacao-personagens {
@@ -178,8 +106,7 @@
   text-align: center;
 }
 
-.painel-personagens h2,
-.painel-participacao-obra h2 {
+.painel-personagens h2 {
   font-size: 1.5rem;
 }
 
