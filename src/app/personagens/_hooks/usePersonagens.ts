@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import {listarPersonagens} from "../_services/personagens";
 import {ListaPersonagensApi} from "../types"
 
-export function usePersonagens(nome: string, pagina: number){
+export function usePersonagens(nome: string, pagina: number, versaoPersonagens: number){
     const [resultadoPersonagem, setResultado]= useState<ListaPersonagensApi | null>(null);
     const [carregandoPersonagem, setCarregando]= useState(false);
     const [erroPersonagem, setErro]= useState<string | null>(null);
@@ -37,7 +37,7 @@ export function usePersonagens(nome: string, pagina: number){
         return() =>{
             controlador.abort();
         };
-    }, [nome, pagina]);
+    }, [nome, pagina, versaoPersonagens]);
 
     return{resultadoPersonagem, carregandoPersonagem, erroPersonagem};
 }
