@@ -40,10 +40,7 @@ export async function desmarcarComoVistaAction(
     return "Selecione uma obra.";
   }
 
-  const token =
-    process.env.NODE_ENV === "development"
-      ? process.env.MARVEL_DEV_ACCESS_TOKEN
-      : undefined;
+  const token = (await cookies()).get("token")?.value;
 
   if (!token) {
     return "Faça login para atualizar seu progresso.";
