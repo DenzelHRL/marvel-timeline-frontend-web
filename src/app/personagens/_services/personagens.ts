@@ -1,22 +1,20 @@
 import {api} from "#lib/api/client";
+import {PersonagemApi, ListaPersonagensApi} from "../types"
 
-type PersonagemApi ={
-    id: string;
+export type CriarPersonagemApi ={
     slug: string;
     nome: string;
-    descricaoPublica: string | null;
-    imagemUrl: string | null;
+    descricaoPublica?: string | null;
+    imagemUrl?: string | null;
 };
 
-type ListaPersonagensApi ={
-    itens: PersonagemApi[];
-    meta: {
-        pagina: number;
-        limite: number;
-        total: number;
-        totalPag: number;
-    };
+export type EditarPersonagemApi ={
+    slug?: string | null;
+    nome?: string | null;
+    descricaoPublica?: string | null;
+    imagemUrl?: string | null;
 };
+
 
 async function listarPersonagens(nome: string, pagina: number, limite: number, signal: AbortSignal): Promise<ListaPersonagensApi>{
     const response = await api.get<ListaPersonagensApi>("/personagens", {
@@ -31,4 +29,14 @@ async function listarPersonagens(nome: string, pagina: number, limite: number, s
     return response.data;
 }
 
-export {listarPersonagens};
+async function criarPersonagem(dados: CriarPersonagemApi) {
+    const response = await api.post<PersonagemApi>("/personagens", dados);
+    return response.data;
+}
+
+async function editarPersonagem(id:string, dados: EditarPersonagemApi) {
+    const response = await api.patch<PersonagemApi>(`/personagens/${id}`, dados);
+    return response.data;
+}
+
+export {listarPersonagens, criarPersonagem, editarPersonagem};

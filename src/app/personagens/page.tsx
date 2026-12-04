@@ -10,6 +10,9 @@ import { useElencoAcontecimento } from "./_hooks/useElencoAcontecimentos";
 import useParticipacoes from "./_hooks/useParticipacoes";
 import useCatalogoPersonagens from "./_hooks/useCatalogoPersonagens";
 import { mapearParticipacoes } from "./_data/mapearParticipacoes";
+import { useAuth } from "@/contexts/AuthContext";
+import FormPersonagem from "./_components/FormPersonagem";
+import { useCriacaoEdicao } from "./_hooks/useCriacaoEdicao";
 
 
 type FiltroVinculo = "todos" | "vinculado" | "sem-vinculo";
@@ -63,6 +66,11 @@ const DADOS_DAS_OBRAS = {
 };// Remover depois do teste :D
 
 export default function PaginaPersonagens() {
+  const { account, isLoading, hasPermission } = useAuth();
+  const ehAdmin = !isLoading && account?.perfis.includes("ADMIN");
+  const podeCriar = ehAdmin && hasPermission("personagens:criar");
+  const podeEditar = ehAdmin && hasPermission("personagens:editar");
+
   const [nome, setNome]= useState("");
   const [pagina, setPag] = useState(1);
 
@@ -74,6 +82,8 @@ export default function PaginaPersonagens() {
   const [paginaElenco, setPagElenco] = useState(1);
 
   const [pgPart, setPgPart]= useState(1);
+
+  const [versaoPersonagens, setVersaoPersonagens] = useState(0);
     
   const {resultadoElenco, carregandoElenco, erroElenco} = useElencoAcontecimento(acontecimentoId, paginaElenco)
   const {resultadoPersonagem, carregandoPersonagem, erroPersonagem} = usePersonagens(nome, pagina);
@@ -125,6 +135,18 @@ export default function PaginaPersonagens() {
     contemSpoiler: a.contemSpoiler
   }));
 
+  const edicao = useCriacaoEdicao(() => {
+    setVersaoPersonagens((v) => v+1);
+  })
+
+  function editarPorId(id: string){
+    const personagem = resultadoPersonagem?.itens.find((i) => i.id === id);
+
+    if(personagem){
+      edicao.abrirEdicao(personagem);
+    }
+  }
+
   const partPainel = mapearParticipacoes(resultadoParticipacao?.itens ?? [], personagensCatalogo);
 
   function filtrarPersonagens(){
@@ -144,7 +166,7 @@ export default function PaginaPersonagens() {
 
   const personagensFiltrados = filtrarPersonagens()
 
-  const personagemSelecionado = personagensPainel.find((p) => p.slug === personagemSelecionadoId);
+  const personagemSelecionado = personagensPainel.find((p) => p.id === personagemSelecionadoId);
   const primeiraObraPersonagem= OBRAS.find((o) => o.slug === personagemSelecionado?.slug[0]);
   const personagemParticipa= obraSlug!== "" && personagemSelecionado?.vinculo;
 
@@ -155,7 +177,15 @@ export default function PaginaPersonagens() {
   return (
     <>
       <h1>Personagens e Participações</h1>
-      
+      {podeCriar && (<section className="area-criacao">
+        <button type="button" onClick={edicao.abrirCriacao} >Adicionar Personagem</button>
+          {edicao.formAberto && 
+          (
+            <FormPersonagem key={edicao.personagemEmEdicao?.id ?? "novo"} aberto={edicao.formAberto} 
+              personagem={edicao.personagemEmEdicao} salvar={edicao.salvarPersonagem} alterarAbertura={edicao.alterarAbertura}
+            />
+          )}
+      </section>)}
       <section className="area-filtros">
         <FiltrosPersonagens nome={nome} obraSlug={obraSlug} obraSelecionada={obraSlug !== ""} vinculo={vinculo} obras={OBRAS} aoAlterarNome={alterarNome} aoAlterarObra={alterarObra} aoAlterarVinculo={alterarVinculo}/>
       </section>
@@ -170,7 +200,8 @@ export default function PaginaPersonagens() {
             <>
               <PainelPersonagens personagens={personagensFiltrados} 
               obraSelecionada={obraSlug !== ""} aoSelecionarPersonagem={setPersonagemSelecionadoId} 
-              pagina={pagina} totalPag={resultadoPersonagem.meta.totalPag} voltarPag={() => setPag(pagina-1)} avancarPag={() => setPag(pagina + 1)}/>
+              pagina={pagina} totalPag={resultadoPersonagem.meta.totalPag} voltarPag={() => setPag(pagina-1)} avancarPag={() => setPag(pagina + 1)}
+              aoEditar={podeEditar ? editarPorId : undefined}/>
             </>
           )}
 

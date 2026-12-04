@@ -25,9 +25,10 @@ type PainelPersonagensProps = {
     totalPag: number;
     voltarPag: () => void;
     avancarPag: () => void;
+    aoEditar?: (id: string) => void;
 };
 
-function PainelPersonagens({personagens, obraSelecionada, aoSelecionarPersonagem, pagina, totalPag, voltarPag, avancarPag}: PainelPersonagensProps){
+function PainelPersonagens({personagens, obraSelecionada, aoSelecionarPersonagem, pagina, totalPag, voltarPag, avancarPag, aoEditar}: PainelPersonagensProps){
     const [cardSelecionado, setCardSelecionado] = useState<PersonagemPainel | null> (null);
     const [personagemPopUpAtivado, setPersonagemSelecionado] = useState<PersonagemPainel | null> (null);
 
@@ -53,9 +54,16 @@ function PainelPersonagens({personagens, obraSelecionada, aoSelecionarPersonagem
                         </CardContent>
                     </button>
                     {cardSelecionado?.id === p.id && !personagemPopUpAtivado?.id && (
-                        <button type="button" onClick={() => setPersonagemSelecionado(p)}>
-                            Ver Detalhes de {p.nome}
-                        </button>
+                        <>
+                            <button type="button" onClick={() => setPersonagemSelecionado(p)}>
+                                Ver Detalhes de {p.nome}
+                            </button>
+                            {aoEditar && (
+                                <button type="button" onClick={() => aoEditar(p.id)}>
+                                    Editar
+                                </button>
+                            )}
+                        </>
                     )}
                 </Card>
             </li>
@@ -73,6 +81,7 @@ function PainelPersonagens({personagens, obraSelecionada, aoSelecionarPersonagem
     }
 
     function popUpPersonagem(){
+        // Lembrar de voltar aqui *******
         return(
             <Dialog open={personagemPopUpAtivado !== null} onOpenChange={(aberto: any) => {
                 if(!aberto) setPersonagemSelecionado(null);
