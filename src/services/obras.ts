@@ -36,3 +36,14 @@ export async function listarObras(filtros: FiltrosObras = {}) {
 
   return resposta.data;
 }
+
+export async function buscarObraPorSlug(
+  slug: string,
+  incluirSpoilers = false
+) {
+  const resposta = await api.get<Obra>(`/obras/${encodeURIComponent(slug)}`, {
+    params: incluirSpoilers ? { incluirSpoilers: true } : undefined,
+  });
+
+  return resposta.data;
+}
