@@ -1,0 +1,81 @@
+.cabecalho {
+  border-bottom: 1px solid var(--border);
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.conteudo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.625rem 1.5rem;
+  width: min(90rem, calc(100% - 2rem));
+  min-height: 4rem;
+  margin-inline: auto;
+  padding-block: 0.625rem;
+}
+
+.marca {
+  color: var(--foreground);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.navegacao,
+.conta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.conta {
+  column-gap: 0.75rem;
+  color: var(--muted-foreground);
+  overflow-wrap: anywhere;
+}
+
+.navegacao a,
+.sair {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  border-radius: var(--radius);
+  padding-inline: 0.75rem;
+  font-weight: 600;
+}
+
+.navegacao a {
+  color: var(--muted-foreground);
+}
+
+.navegacao a:hover,
+.sair:hover {
+  background: var(--accent);
+  color: var(--foreground);
+}
+
+.navegacao a[aria-current="page"] {
+  background: var(--accent);
+  color: var(--primary);
+}
+
+.sair {
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--foreground);
+  cursor: pointer;
+}
+
+.cabecalho :is(a, button):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+@media (max-width: 36rem) {
+  .conteudo {
+    justify-content: flex-start;
+  }
+}
