@@ -118,7 +118,7 @@ function PainelParticipacaoObra({obra, obraSeleciona, participacoes, carregandoP
                             {participacoes.map((part) => (
                                 <li key={part.id}>
                                     { podeAbrirAcoes ? (
-                                        <button type="button" aria-haspopup="dialog" onClick={() => {setParticipacaoSelecionada(part);}}>
+                                        <button type="button" className="botao-painel botao-painel--compacto" aria-haspopup="dialog" onClick={() => {setParticipacaoSelecionada(part);}}>
                                             {part.nome}
                                         </button>
                                     ) : (
@@ -134,7 +134,7 @@ function PainelParticipacaoObra({obra, obraSeleciona, participacoes, carregandoP
                 )}
 
                 {aoVincular && (
-                    <button type="button" onClick={aoVincular}>
+                    <button type="button" className="botao-painel botao-painel--compacto" onClick={aoVincular}>
                         Vincular personagem
                     </button>
                 )}

@@ -16,6 +16,7 @@ import FormParticipacao from "./_components/FormParticipacao";
 import { useCriacaoEdicao } from "./_hooks/useCriacaoEdicao";
 import { useVincularEditar } from "./_hooks/useVincularEditar";
 import { useRemoverParticipacao } from "./_hooks/useRemoverParticipacao";
+import "./_components/botoes-painel.css";
 
 
 type FiltroVinculo = "todos" | "vinculado" | "sem-vinculo";
@@ -209,7 +210,7 @@ export default function PaginaPersonagens() {
     <>
       <h1>Personagens e Participações</h1>
       {podeCriarPersonagem && (<section className="area-criacao">
-        <button type="button" onClick={edicaoPersonagem.abrirCriacao} >Adicionar Personagem</button>
+        <button type="button" className="botao-painel botao-painel--compacto" onClick={edicaoPersonagem.abrirCriacao} >Adicionar Personagem</button>
           {edicaoPersonagem.formAberto && 
           (
             <FormPersonagem key={edicaoPersonagem.personagemEmEdicao?.id ?? "novo"} aberto={edicaoPersonagem.formAberto} 
