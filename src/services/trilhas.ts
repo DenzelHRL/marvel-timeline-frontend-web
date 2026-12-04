@@ -55,11 +55,25 @@ export async function listarTrilhas(): Promise<Trilha[]> {
   return trilhas;
 }
 
-export async function buscarEtapasDaTrilha(slug: string, pagina: number) {
+export async function buscarEtapasDaTrilha(slug: string, pagina: number, limite = 5,) {
   return consultarPagina<EtapaMapa>(
-    `/explorar/trilhas/${encodeURIComponent(slug)}/mapa?pagina=${pagina}&limite=5`,
+    `/explorar/trilhas/${encodeURIComponent(slug)}/mapa?pagina=${pagina}&limite=${limite}`,
   );
-} 
+}
+
+export async function listarEtapasPublicadasDaTrilha(
+  slug: string,
+): Promise<EtapaMapa[]> {
+  const primeira = await buscarEtapasDaTrilha(slug, 1, 50);
+  const etapas = [...primeira.dados];
+
+  for (let pagina = 2; pagina <= primeira.totalPaginas; pagina++) {
+    const resultado = await buscarEtapasDaTrilha(slug, pagina, 50);
+    etapas.push(...resultado.dados);
+  }
+
+  return etapas;
+}
 
 type DadosNovaTrilha = {
   nome: string;
@@ -136,8 +150,9 @@ export async function adicionarEtapa(
   return resposta.json();
 }
 
-export async function publicarTrilha(
+async function alterarStatusTrilha(
   trilhaId: string,
+  status: "PUBLICADA" | "ARQUIVADA",
   token: string,
 ): Promise<void> {
   const caminho = `/trilhas/${encodeURIComponent(trilhaId)}/status`;
@@ -148,18 +163,33 @@ export async function publicarTrilha(
       "Content-Type": "application/json",
       Authorization: `Bearer ${token}`,
     },
-    body: JSON.stringify({ status: "PUBLICADA" }),
+    body: JSON.stringify({ status }),
   });
 
-  if (resposta.status === 400) {
+  if (status === "PUBLICADA" && resposta.status === 400) {
     throw new Error(
       "Não foi possível publicar. Confira se a trilha tem uma etapa com uma obra publicada.",
     );
   }
 
   if (!resposta.ok) {
-    throw new Error(`Erro ao publicar a trilha. HTTP ${resposta.status}`);
+    const acao = status === "PUBLICADA" ? "publicar" : "arquivar";
+    throw new Error(`Erro ao ${acao} a trilha. HTTP ${resposta.status}`);
   }
+}
+
+export async function publicarTrilha(
+  trilhaId: string,
+  token: string,
+): Promise<void> {
+  await alterarStatusTrilha(trilhaId, "PUBLICADA", token);
+}
+
+export async function arquivarTrilha(
+  trilhaId: string,
+  token: string,
+): Promise<void> {
+  await alterarStatusTrilha(trilhaId, "ARQUIVADA", token);
 }
 
 export async function editarTrilha(
@@ -183,6 +213,70 @@ export async function editarTrilha(
   }
 
   return resposta.json();
+}
+
+export async function editarEtapa(
+  trilhaId: string,
+  etapaId: string,
+  dados: Pick<EtapaMapa, "prioridade" | "justificativa">,
+  token: string,
+): Promise<void> {
+  const caminho =
+    `/trilhas/${encodeURIComponent(trilhaId)}/etapas/${encodeURIComponent(etapaId)}`;
+
+  const resposta = await fetch(new URL(caminho, origem), {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(dados),
+  });
+
+  if (!resposta.ok) {
+    throw new Error(`Erro ao editar a etapa. HTTP ${resposta.status}`);
+  }
+}
+
+export async function reordenarEtapas(
+  trilhaId: string,
+  etapaIds: string[],
+  token: string,
+): Promise<void> {
+  const caminho = `/trilhas/${encodeURIComponent(trilhaId)}/ordem`;
+
+  const resposta = await fetch(new URL(caminho, origem), {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ etapaIds }),
+  });
+
+  if (!resposta.ok) {
+    throw new Error(`Erro ao reordenar as etapas. HTTP ${resposta.status}`);
+  }
+}
+
+export async function removerEtapa(
+  trilhaId: string,
+  etapaId: string,
+  token: string,
+): Promise<void> {
+  const caminho =
+    `/trilhas/${encodeURIComponent(trilhaId)}/etapas/${encodeURIComponent(etapaId)}`;
+
+  const resposta = await fetch(new URL(caminho, origem), {
+    method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!resposta.ok) {
+    throw new Error(`Erro ao remover a etapa. HTTP ${resposta.status}`);
+  }
 }
 
 export type ObraParaEtapa = {

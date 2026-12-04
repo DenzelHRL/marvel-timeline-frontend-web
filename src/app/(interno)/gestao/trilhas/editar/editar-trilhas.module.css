@@ -1,0 +1,88 @@
+.pagina {
+  width: min(52rem, calc(100% - 2rem));
+  margin: 2rem auto;
+  padding: clamp(1rem, 4vw, 2rem);
+  background: rgb(12 16 30 / 94%);
+  border-radius: 0.75rem;
+  color: #f4f0ff;
+  color-scheme: dark;
+}
+
+.pagina h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.pagina > a {
+  color: #d2c5ff;
+  text-decoration: underline;
+}
+
+.pagina details {
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid #544a70;
+  border-radius: 0.5rem;
+}
+
+.pagina summary {
+  cursor: pointer;
+}
+
+.pagina h2 {
+  margin-top: 1rem;
+  font-weight: 700;
+}
+
+.pagina ol {
+  padding-left: 1.5rem;
+  list-style: decimal;
+}
+
+.pagina li {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid #544a70;
+}
+
+.pagina form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+  margin-block: 0.75rem;
+}
+
+.pagina form > p {
+  flex-basis: 100%;
+}
+
+.pagina label {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.pagina :is(input:not([type="hidden"]), select, textarea) {
+  width: 100%;
+  padding: 0.45rem 0.6rem;
+  background: #171b2e;
+  border: 1px solid #72668e;
+  border-radius: 0.35rem;
+}
+
+.pagina button {
+  padding: 0.45rem 0.75rem;
+  background: #49377d;
+  border: 1px solid #9b88d9;
+  border-radius: 0.35rem;
+  cursor: pointer;
+}
+
+.pagina button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.pagina :focus-visible {
+  outline: 2px solid #d2c5ff;
+  outline-offset: 3px;
+}

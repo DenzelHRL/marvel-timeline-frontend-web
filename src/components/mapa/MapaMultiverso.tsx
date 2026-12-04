@@ -11,7 +11,7 @@ export function MapaMultiverso({ etapas, obrasConcluidas, }: { etapas: EtapaMapa
   const selecionada = etapas.find((etapa) => etapa.id === idSelecionado);
 
   return (
-    <div>
+    <div className={styles.composicao} data-com-selecao={Boolean(selecionada)}>
     <div className={styles.cartazes}>
       {etapas.map((etapa) => (
         <MarcadorObra
