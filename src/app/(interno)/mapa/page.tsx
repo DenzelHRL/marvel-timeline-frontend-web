@@ -2,7 +2,7 @@ import { MapaMultiverso } from "../../../components/mapa/MapaMultiverso";
 import { buscarEtapasDaTrilha, listarTrilhas } from "../../../services/trilhas";
 import { BarraProgresso } from "../../../components/mapa/BarraProgresso";
 import { buscarResumoProgresso, listarObrasConcluidas } from "../../../services/progresso";
-
+import { cookies } from "next/headers";
 type MapaPageProps = {
   searchParams: Promise<{
     trilha?: string | string[];
@@ -24,15 +24,12 @@ export default async function MapaPage({ searchParams }: MapaPageProps) {
   ? await buscarEtapasDaTrilha(ativa.slug, paginaAtual).catch(() => null)
   : null;
   
-  const tokenDeTeste =
-  process.env.NODE_ENV === "development"
-    ? process.env.MARVEL_DEV_ACCESS_TOKEN
-    : undefined;
+  const token = (await cookies()).get("token")?.value;
 
-  const [progresso, obrasConcluidas] = ativa && tokenDeTeste
+  const [progresso, obrasConcluidas] = ativa && token
   ? await Promise.all([
-      buscarResumoProgresso(ativa.slug, tokenDeTeste).catch(() => null),
-      listarObrasConcluidas(tokenDeTeste).catch(() => null),
+      buscarResumoProgresso(ativa.slug, token).catch(() => null),
+      listarObrasConcluidas(token).catch(() => null),
     ])
   : [null, null];
 
@@ -57,7 +54,7 @@ export default async function MapaPage({ searchParams }: MapaPageProps) {
             <button type="submit">Abrir trilha</button>
           </form>
           {progresso && <BarraProgresso {...progresso} />}
-          {tokenDeTeste && !progresso && (
+          {token && !progresso && (
             <p>Não foi possível carregar seu progresso.</p>
           )}
 
