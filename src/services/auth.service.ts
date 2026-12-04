@@ -53,6 +53,13 @@ export interface RegisterResponse {
     criadoEm: string;
 }
 
+//Att conta
+export interface UpdateAccountRequest {
+    nome?: string;
+    email?: string;
+    
+}
+
 export const authService = {
 
     //Login
