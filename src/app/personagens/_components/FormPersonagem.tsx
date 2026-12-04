@@ -1,7 +1,7 @@
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "#components/ui/dialog";
 import { SubmitEvent, useState } from "react";
 import {PersonagemApi} from "../types"
-
+import "./formulario-modal.css";
 type CriarPersonagem ={
     slug: string;
     nome: string;
@@ -62,7 +62,7 @@ function FormPersonagem({aberto, personagem, alterarAbertura, salvar}: Props){
                         {personagem ? "Atualize os dados do personagem" : "Preencha os dados do novo personagem"}
                     </DialogDescription>
                 </DialogHeader>
-                <form onSubmit={enviar}>
+                <form onSubmit={enviar} className="formulario-modal">
                     <label htmlFor="personagem-nome">Nome do Personagem</label>
                     <input type="text" name="nome" id="personagem-nome" className="caixa-texto" defaultValue={personagem?.nome ?? ""} required maxLength={200}/>
 
