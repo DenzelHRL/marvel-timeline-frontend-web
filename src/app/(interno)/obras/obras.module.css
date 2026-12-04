@@ -48,6 +48,11 @@
   cursor: pointer;
 }
 
+.limpar:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
 .grade {
   list-style: none;
   padding: 0;
@@ -107,4 +112,13 @@
   padding: 20px;
   background-color: #202938;
   border-radius: 8px;
+}
+
+.paginacao {
+  max-width: 960px;
+  margin: 24px auto 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
 }
