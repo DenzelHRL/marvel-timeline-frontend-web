@@ -4,6 +4,7 @@ import axios from "axios";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { buscarObraPorSlug, type Obra } from "@/services/obras";
+import styles from "./DetalheObra.module.css";
 
 export function DetalheObra({ slug }: { slug: string }) {
   const [obra, setObra] = useState<Obra | null>(null);
@@ -14,6 +15,7 @@ export function DetalheObra({ slug }: { slug: string }) {
   const [spoilerAberto, setSpoilerAberto] = useState(false);
   const [carregandoSpoiler, setCarregandoSpoiler] = useState(false);
   const [erroSpoiler, setErroSpoiler] = useState("");
+  const [imagemComErro, setImagemComErro] = useState(false);
 
   useEffect(() => {
     let cancelado = false;
@@ -24,6 +26,7 @@ export function DetalheObra({ slug }: { slug: string }) {
       setErro("");
       setSpoilerAberto(false);
       setErroSpoiler("");
+      setImagemComErro(false);
 
       try {
         const dados = await buscarObraPorSlug(slug);
@@ -68,73 +71,92 @@ export function DetalheObra({ slug }: { slug: string }) {
 
   if (carregando) {
     return (
-      <section>
-        <p>Carregando obra...</p>
+      <section className={styles.pagina}>
+        <p className={styles.estado}>Carregando obra...</p>
       </section>
     );
   }
 
   if (naoEncontrada) {
     return (
-      <section>
-        <h1>Obra nao encontrada</h1>
-        <p>Essa obra nao existe ou nao esta publicada.</p>
-        <Link href="/obras">Voltar para o catalogo</Link>
+      <section className={styles.pagina}>
+        <div className={styles.estado}>
+          <h1>Obra nao encontrada</h1>
+          <p>Essa obra nao existe ou nao esta publicada.</p>
+          <Link href="/obras" className={styles.voltar}>
+            Voltar para o catalogo
+          </Link>
+        </div>
       </section>
     );
   }
 
   if (erro || !obra) {
     return (
-      <section>
-        <p>{erro || "Nao foi possivel carregar a obra."}</p>
-        <button type="button" onClick={() => setTentativa((n) => n + 1)}>
-          Tentar novamente
-        </button>
+      <section className={styles.pagina}>
+        <div className={styles.estado}>
+          <p>{erro || "Nao foi possivel carregar a obra."}</p>
+          <button
+            type="button"
+            className={styles.botao}
+            onClick={() => setTentativa((n) => n + 1)}
+          >
+            Tentar novamente
+          </button>
+        </div>
       </section>
     );
   }
 
   return (
-    <section>
-      <p>
-        <Link href="/obras">Voltar para o catalogo</Link>
-      </p>
+    <section className={styles.pagina}>
+      <Link href="/obras" className={styles.voltar}>
+        Voltar para o catalogo
+      </Link>
 
-      <div>
-        {obra.imagemUrl ? (
-          <img src={obra.imagemUrl} alt={obra.titulo} />
-        ) : (
-          <p>Sem imagem</p>
-        )}
-      </div>
+      <div className={styles.painel}>
+        <div className={styles.capa}>
+          {obra.imagemUrl && !imagemComErro ? (
+            <img
+              src={obra.imagemUrl}
+              alt={obra.titulo}
+              onError={() => setImagemComErro(true)}
+            />
+          ) : (
+            <span>Sem imagem</span>
+          )}
+        </div>
 
-      <p>
-        {obra.tipo} - {obra.anoLancamento}
-      </p>
-      <h1>{obra.titulo}</h1>
-      <p>{obra.resumoSemSpoiler}</p>
+        <div className={styles.info}>
+          <p className={styles.meta}>
+            {obra.tipo} - {obra.anoLancamento}
+          </p>
+          <h1 className={styles.titulo}>{obra.titulo}</h1>
+          <p className={styles.resumo}>{obra.resumoSemSpoiler}</p>
 
-      <div>
-        {!spoilerAberto ? (
-          <button
-            type="button"
-            disabled={carregandoSpoiler}
-            onClick={revelarSpoiler}
-          >
-            {carregandoSpoiler ? "Carregando..." : "Revelar spoiler"}
-          </button>
-        ) : (
-          <div>
-            <h2>Resumo com spoiler</h2>
-            <p>
-              {obra.resumoComSpoiler ||
-                "Nenhum resumo com spoiler cadastrado para esta obra."}
-            </p>
+          <div className={styles.blocoSpoiler}>
+            {!spoilerAberto ? (
+              <button
+                type="button"
+                className={styles.botao}
+                disabled={carregandoSpoiler}
+                onClick={revelarSpoiler}
+              >
+                {carregandoSpoiler ? "Carregando..." : "Revelar spoiler"}
+              </button>
+            ) : (
+              <div className={styles.caixaSpoiler}>
+                <h2>Resumo com spoiler</h2>
+                <p>
+                  {obra.resumoComSpoiler ||
+                    "Nenhum resumo com spoiler cadastrado para esta obra."}
+                </p>
+              </div>
+            )}
+
+            {erroSpoiler && <p className={styles.erro}>{erroSpoiler}</p>}
           </div>
-        )}
-
-        {erroSpoiler && <p>{erroSpoiler}</p>}
+        </div>
       </div>
     </section>
   );
