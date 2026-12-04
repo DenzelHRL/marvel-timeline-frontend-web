@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { listarObras, type Obra } from "@/services/obras";
 import styles from "./obras.module.css";
@@ -145,6 +146,9 @@ export default function ObrasPage() {
                   </span>
                   <h2>{obra.titulo}</h2>
                   <p className={styles.resumo}>{obra.resumoSemSpoiler}</p>
+                  <Link href={`/obras/${obra.slug}`} className={styles.meta}>
+                    Ver detalhes
+                  </Link>
                 </div>
               </li>
             ))}
