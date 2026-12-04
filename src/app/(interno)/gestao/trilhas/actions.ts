@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { criarTrilha,  adicionarEtapa, publicarTrilha, editarTrilha, editarEtapa, listarEtapasPublicadasDaTrilha, reordenarEtapas, removerEtapa  } from "../../../../services/trilhas";
+import { criarTrilha,  adicionarEtapa, publicarTrilha, editarTrilha, editarEtapa, listarEtapasPublicadasDaTrilha, reordenarEtapas, removerEtapa, arquivarTrilha  } from "../../../../services/trilhas";
 
 function obterTokenDeTeste() {
   return process.env.NODE_ENV === "development"
@@ -311,6 +311,37 @@ export async function removerEtapaAction(
   } catch (erro) {
     return {
       erro: erro instanceof Error ? erro.message : "Não foi possível remover a etapa.",
+    };
+  }
+
+  revalidatePath("/gestao/trilhas/editar");
+  revalidatePath("/mapa");
+  return { sucesso: true };
+}
+
+type EstadoArquivamento = { erro: string } | { sucesso: true } | null;
+
+export async function arquivarTrilhaAction(
+  _estadoAnterior: EstadoArquivamento,
+  dados: FormData,
+): Promise<EstadoArquivamento> {
+  const trilhaId = dados.get("trilhaId");
+
+  if (typeof trilhaId !== "string" || !trilhaId.trim()) {
+    return { erro: "Não foi possível identificar a trilha." };
+  }
+
+  const token = obterTokenDeTeste();
+
+  if (!token) {
+    return { erro: "Token de teste indisponível." };
+  }
+
+  try {
+    await arquivarTrilha(trilhaId.trim(), token);
+  } catch (erro) {
+    return {
+      erro: erro instanceof Error ? erro.message : "Não foi possível arquivar a trilha.",
     };
   }
 

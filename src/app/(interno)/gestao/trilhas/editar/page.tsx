@@ -5,6 +5,8 @@ import { FormEditarEtapa } from "../FormEditarEtapa";
 import { FormMoverEtapa } from "../FormMoverEtapa";
 import styles from "./editar-trilhas.module.css";
 import { FormRemoverEtapa } from "../FormRemoverEtapa";
+import { FormArquivarTrilha } from "../FormArquivarTrilha";
+
 
 export default async function EditarTrilhasPage() {
   const trilhas = await listarTrilhas().catch(() => null);
@@ -58,6 +60,7 @@ export default async function EditarTrilhasPage() {
               ))}
             </ol>
           )}
+        <FormArquivarTrilha trilhaId={trilha.id} nome={trilha.nome}/>
         </FormEditarTrilha>
       ))}
     </main>

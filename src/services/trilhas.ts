@@ -150,8 +150,9 @@ export async function adicionarEtapa(
   return resposta.json();
 }
 
-export async function publicarTrilha(
+async function alterarStatusTrilha(
   trilhaId: string,
+  status: "PUBLICADA" | "ARQUIVADA",
   token: string,
 ): Promise<void> {
   const caminho = `/trilhas/${encodeURIComponent(trilhaId)}/status`;
@@ -162,18 +163,33 @@ export async function publicarTrilha(
       "Content-Type": "application/json",
       Authorization: `Bearer ${token}`,
     },
-    body: JSON.stringify({ status: "PUBLICADA" }),
+    body: JSON.stringify({ status }),
   });
 
-  if (resposta.status === 400) {
+  if (status === "PUBLICADA" && resposta.status === 400) {
     throw new Error(
       "Não foi possível publicar. Confira se a trilha tem uma etapa com uma obra publicada.",
     );
   }
 
   if (!resposta.ok) {
-    throw new Error(`Erro ao publicar a trilha. HTTP ${resposta.status}`);
+    const acao = status === "PUBLICADA" ? "publicar" : "arquivar";
+    throw new Error(`Erro ao ${acao} a trilha. HTTP ${resposta.status}`);
   }
+}
+
+export async function publicarTrilha(
+  trilhaId: string,
+  token: string,
+): Promise<void> {
+  await alterarStatusTrilha(trilhaId, "PUBLICADA", token);
+}
+
+export async function arquivarTrilha(
+  trilhaId: string,
+  token: string,
+): Promise<void> {
+  await alterarStatusTrilha(trilhaId, "ARQUIVADA", token);
 }
 
 export async function editarTrilha(
