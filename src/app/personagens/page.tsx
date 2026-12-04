@@ -15,6 +15,7 @@ import FormPersonagem from "./_components/FormPersonagem";
 import FormParticipacao from "./_components/FormParticipacao";
 import { useCriacaoEdicao } from "./_hooks/useCriacaoEdicao";
 import { useVincularEditar } from "./_hooks/useVincularEditar";
+import { useRemoverParticipacao } from "./_hooks/useRemoverParticipacao";
 
 
 type FiltroVinculo = "todos" | "vinculado" | "sem-vinculo";
@@ -94,6 +95,7 @@ export default function PaginaPersonagens() {
   const {resultadoAcontecimento, carregandoAcontecimento, erroAcontecimento} = useListaAcontecimentos(obraSlug, pagina);
   const {resultadoParticipacao, carregandoParticipacao, erroParticipacao} = useParticipacoes(obraSlug, pgPart, versaoParticipacoes);
   const {personagensCatalogo, carregandoCatalogo, erroCatalogo} = useCatalogoPersonagens();
+  const { remover, processandoRemocao, erroRemocao } = useRemoverParticipacao();
   
   function alterarObra(novoSlug: string){
     setObraSlug(novoSlug);
@@ -165,6 +167,16 @@ export default function PaginaPersonagens() {
       edicaoParticipacao.abrirEdicao(participacao);
     }
   }
+
+  async function removerParticipacaoPorId(id: string) {
+    const removida = await remover(id);
+
+    if(removida){
+      setVersaoParticipacoes((v) => v+1);
+    }
+    return removida;
+  }
+
 
   const partPainel = mapearParticipacoes(resultadoParticipacao?.itens ?? [], personagensCatalogo);
 
@@ -239,6 +251,9 @@ export default function PaginaPersonagens() {
               }}
               aoVincular={podeEditarParticipacao && obraId ? edicaoParticipacao.abrirCriacao : undefined}
               aoEditar={podeEditarParticipacao && obraId ? editarParticipacaoPorId : undefined}
+              aoRemover={podeEditarParticipacao && obraId ? removerParticipacaoPorId : undefined}
+              removendo={processandoRemocao}
+              erroRemocao={erroRemocao}
             />
             {podeEditarParticipacao && obraId && obraLista && edicaoParticipacao.formAberto && (
               <FormParticipacao key={edicaoParticipacao.participacaoEmEdicao?.id ?? obraId} aberto={edicaoParticipacao.formAberto}

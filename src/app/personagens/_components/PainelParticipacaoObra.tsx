@@ -23,13 +23,17 @@ type PainelProps = {
     avancarPag: () => void;
     aoEditar?: (id: string) => void;
     aoVincular?: () => void;
+    aoRemover?: (id: string) => Promise<boolean>;
+    removendo?: boolean;
+    erroRemocao?: string | null;
 }
 
 function PainelParticipacaoObra({obra, obraSeleciona, participacoes, carregandoParticipacoes, 
-    erroParticipacoes, pagina, totalPag, voltarPag, avancarPag, aoEditar, aoVincular}: PainelProps){
+    erroParticipacoes, pagina, totalPag, voltarPag, avancarPag, aoEditar, aoVincular, aoRemover, removendo, erroRemocao}: PainelProps){
+
     const [participacaoSelecionada, setParticipacaoSelecionada] = useState<ParticipacaoPainel | null>(null);
 
-    const podeAbrirAcoes = Boolean(aoEditar);
+    const podeAbrirAcoes = Boolean(aoEditar || aoRemover);
     if(!obra){
         return(
             <section className="painel-participacao-obra">
@@ -62,14 +66,24 @@ function PainelParticipacaoObra({obra, obraSeleciona, participacoes, carregandoP
                             </DialogHeader>
 
                             <DialogFooter>
-                                {
-                                    aoEditar &&(
-                                        <button type="button" onClick={() => {const id = participacaoSelecionada.id; setParticipacaoSelecionada(null); aoEditar(id);}}>
-                                            Editar participação
-                                        </button>
+                                { aoEditar &&(
+                                    <button type="button" disabled={removendo} onClick={() => {const id = participacaoSelecionada.id; setParticipacaoSelecionada(null); aoEditar(id);}}>
+                                        Editar participação
+                                    </button>
+                                )}
 
-                                    )
-                                }
+                                {aoRemover &&(
+                                    <button type="button" disabled={removendo} onClick={async () => {
+                                            const removida = await aoRemover(participacaoSelecionada.id);
+                                            if(removida){
+                                                setParticipacaoSelecionada(null);
+                                            }
+                                        }}
+                                    >
+                                        {removendo ? "Removendo…" : "Remover vínculo"}
+                                    </button>
+                                )}
+                                {erroRemocao && <p role="alert">{erroRemocao}</p>}
                             </DialogFooter>
                         </DialogContent>
                     )
