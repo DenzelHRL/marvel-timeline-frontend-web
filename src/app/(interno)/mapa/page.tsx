@@ -3,6 +3,8 @@ import { buscarEtapasDaTrilha, listarTrilhas } from "../../../services/trilhas";
 import { BarraProgresso } from "../../../components/mapa/BarraProgresso";
 import { buscarResumoProgresso, listarObrasConcluidas } from "../../../services/progresso";
 import { cookies } from "next/headers";
+import styles from "../../../components/mapa/mapa.module.css";
+
 type MapaPageProps = {
   searchParams: Promise<{
     trilha?: string | string[];
@@ -21,7 +23,7 @@ export default async function MapaPage({ searchParams }: MapaPageProps) {
     trilhas?.[0];
   
   const mapa = ativa
-  ? await buscarEtapasDaTrilha(ativa.slug, paginaAtual).catch(() => null)
+  ? await buscarEtapasDaTrilha(ativa.slug, paginaAtual, 3).catch(() => null)
   : null;
   
   const token = (await cookies()).get("token")?.value;
@@ -34,7 +36,7 @@ export default async function MapaPage({ searchParams }: MapaPageProps) {
   : [null, null];
 
   return (
-    <main>
+    <main className={styles.paginaMapa}>
       <h1>Mapa do Multiverso</h1>
 
       {trilhas === null && <p>Não foi possível carregar as trilhas.</p>}

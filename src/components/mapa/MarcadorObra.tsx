@@ -26,7 +26,8 @@ export function MarcadorObra({
     >
       <span>
         {posicao}
-        {selecionado && <span aria-hidden="true"> 🚀</span>}
+        {selecionado && (<span className={styles.marcadorDestino} aria-hidden="true" />
+      )}
       </span>
        {imagemUrl && imagemUrl !== imagemComErro ? (
         <img

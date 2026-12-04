@@ -49,29 +49,27 @@
 :root {
   --radius: 0.625rem;
   
-  --background: #10151f;
-  --foreground: #f2f3f5;
-  
-  --card:#202938;
-  --card-foreground: #f2f3f5;
+  --background: #101915;
+  --foreground: #F3F7F2;
 
-  --popover: #202938;
-  --popover-foreground: #f2f3f5;
+  --card: #1B2923;
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
 
-  --primary: #c5cb83;
-  --primary-foreground: #10151f;
+  --primary: #93E3AD;
+  --primary-foreground: #132019;
+  --secondary: #26382F;
+  --secondary-foreground: var(--foreground);
+  --muted: #223129;
+  --muted-foreground: #B9CFC2;
+  --accent: #294338;
+  --accent-foreground: var(--foreground);
+  --destructive: #FFB4AE;
 
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  
-  --border: #697483;
-  --input: #697483;
-  --ring: #c5cb83;
+  --border: #789285;
+  --input: var(--border);
+  --ring: var(--primary);
 
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
@@ -132,10 +130,10 @@
     min-height: 100vh;
     font-family: Arial, Helvetica, sans-serif;
 
-    background-image: url("/imagens/background/fundo-cosmico.png");
+    background-image:linear-gradient(90deg, #101915 15%, #101915F5 52%, #101915BD 100%),url("/imagens/background/fundo-cosmico.png");
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
-    background-attachment: fixed;
+    background-attachment: scroll;
   }
 }
