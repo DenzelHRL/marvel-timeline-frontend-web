@@ -6,6 +6,7 @@ import { FormAdicionarEtapa } from "./FormAdicionarEtapa";
 import { FormPublicarTrilha } from "./FormPublicarTrilha";
 import Link from "next/link";
 import type { ObraParaEtapa } from "../../../../services/trilhas";
+import styles from "./editar/editar-trilhas.module.css";
 
 export default function GestaoTrilhas({ obras }: { obras: ObraParaEtapa[] | null }) {
   const [estado, enviarFormulario, enviando] = useActionState(
@@ -14,7 +15,7 @@ export default function GestaoTrilhas({ obras }: { obras: ObraParaEtapa[] | null
   );
 
   return (
-    <main>
+    <main className={styles.pagina}>
       <h1>Gestão de trilhas</h1>
       <Link href="/gestao/trilhas/editar">Editar trilhas publicadas</Link>
       <h2>Criar trilha em rascunho</h2>

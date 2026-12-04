@@ -1,10 +1,10 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useState, type ReactNode } from "react";
 import type { Trilha } from "../../../../services/trilhas";
 import { editarTrilhaAction } from "./actions";
 
-export function FormEditarTrilha({ trilha }: { trilha: Trilha }) {
+export function FormEditarTrilha({ trilha, children, }: { trilha: Trilha; children?: ReactNode }) {
   const [nome, setNome] = useState(trilha.nome);
   const [descricao, setDescricao] = useState(trilha.descricao ?? "");
   const [estado, salvar, salvando] = useActionState(editarTrilhaAction, null);
@@ -50,6 +50,7 @@ export function FormEditarTrilha({ trilha }: { trilha: Trilha }) {
           <p role="status">Alterações salvas.</p>
         )}
       </form>
+      {children}
     </details>
   );
 }
