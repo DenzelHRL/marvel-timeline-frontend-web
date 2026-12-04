@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { authService, type Account } from "@/services/auth.service";
 import { session_expired_event } from "@/lib/api/client";
+import { getToken, removeToken, setToken } from "@/lib/auth";
 
 interface AuthContextData {
     account: Account | null;
@@ -15,7 +16,6 @@ interface AuthContextData {
 }
 
 const AuthContext = createContext<AuthContextData | undefined>(undefined);
-const token_key = "accessToken";
 
 export function AuthProvider({children}: {children: ReactNode}) {
     const [account, setAccount] = useState<Account | null>(null);
@@ -23,7 +23,7 @@ export function AuthProvider({children}: {children: ReactNode}) {
     const [isLoading, setIsLoading] = useState(true);
 
     const clearSession = useCallback(() => {
-        window.sessionStorage.removeItem(token_key);
+        removeToken();
         setAccount(null);
         setPermissions([]);
         setIsLoading(false);
@@ -46,13 +46,15 @@ export function AuthProvider({children}: {children: ReactNode}) {
 
         window.addEventListener(session_expired_event, handleSessionExpired);
 
-        const token = window.sessionStorage.getItem(token_key);
+        const token = getToken();
 
         if(!token){
             setIsLoading(false);
         } else {
             void loadSession()
-                .catch(clearSession)
+                .catch(() => {
+                    if(!getToken()) clearSession();
+                })
                 .finally(() => setIsLoading(false));
         }
 
@@ -68,11 +70,13 @@ export function AuthProvider({children}: {children: ReactNode}) {
             try{
                 const response = await authService.login({email,senha});
 
-                window.sessionStorage.setItem(token_key, response.accessToken);
+                setToken(response.accessToken);
 
                 await loadSession();
             } catch(error){
-                clearSession();
+                if(!getToken()){
+                    clearSession();
+                }
                 throw error;
             } finally {
                 setIsLoading(false);
