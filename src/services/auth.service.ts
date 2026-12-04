@@ -35,6 +35,12 @@ interface PermissionPage {
     };
 }
 
+export interface RegisterRequest{
+    nome: string;
+    email: string;
+    senha: string;
+}
+
 const limite_permissoes_pag = 50;
 
 export const authService = {
@@ -45,6 +51,10 @@ export const authService = {
         );
 
         return response.data;
+    },
+
+    async register(data: RegisterRequest): Promise<void>{
+        await api.post("/auth/cadastro", data);
     },
 
     async getAccount(): Promise<Account> {
@@ -78,5 +88,5 @@ export const authService = {
         }
 
         return permissionCodes;
-    }
+    },
 };
