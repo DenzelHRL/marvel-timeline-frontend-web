@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { marcarComoVistaAction, desmarcarComoVistaAction } from "../../app/(interno)/mapa/actions";
 import type { EtapaMapa } from "../../services/trilhas";
 import Link from "next/link";
+import styles from "./mapa.module.css";
 
 export function PainelDetalheEtapa({ etapa, vista, }: { etapa: EtapaMapa; vista:boolean | null; }) {
   const [erro, acao, salvando] = useActionState(marcarComoVistaAction, null);
@@ -12,7 +13,7 @@ export function PainelDetalheEtapa({ etapa, vista, }: { etapa: EtapaMapa; vista:
     etapa.prioridade === "PRINCIPAL" ? "Obra principal" : "Obra de contexto";
 
   return (
-    <section aria-label="Obra selecionada">
+    <section className={styles.ficha} aria-label="Obra selecionada">
       <h2>{etapa.titulo}</h2>
       <p>Etapa {etapa.posicao} ({categoria})</p>
       <p>{etapa.resumoSemSpoiler}</p>
