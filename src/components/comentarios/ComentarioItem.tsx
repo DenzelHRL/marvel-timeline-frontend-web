@@ -3,15 +3,25 @@
 import SeloSpoiler from "./SeloSpoiler";
 import { useState } from "react";
 import {revelarTexto} from "../../services/comentarios";
+import { FormComentario } from "./FormComentario";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 
 type ComentarioItemProps = {
   id: string;
   texto: string;
   spoiler: boolean;
+  editavel: boolean;
+  excluivel: boolean;
+  onEditar: (id: string, texto: string, contemSpoiler: boolean) => Promise<void>;
+  onExcluir: (id: string) => Promise<void>;
 };
 
-export function ComentarioItem({ id, texto, spoiler }: ComentarioItemProps) {
+export function ComentarioItem({ id, texto, spoiler, editavel, excluivel, onEditar, onExcluir }: ComentarioItemProps) {
   const [revelado, setRevelado] = useState<string | null>(null);
+  const [editando, setEditando] = useState(false);
+  const [confirmando, setConfirmando] = useState(false);
+  const [erro, setErro] = useState("");
+
   const oculto = spoiler && revelado=== null;
 
   async function revelar(){
@@ -23,10 +33,36 @@ export function ComentarioItem({ id, texto, spoiler }: ComentarioItemProps) {
     }
   }
 
+  async function editar(textoAtt: string, spoilerAtt: boolean){
+    await onEditar(id, textoAtt, spoilerAtt);
+    if(revelado !== null) setRevelado(textoAtt);
+    setEditando(false);
+  }
+
+  async function excluir(){
+    setConfirmando(false);
+    setErro("");
+    try{
+      await onExcluir(id);
+    } catch(e){
+      setErro((e as Error).message);
+    }
+  }
+
   return (
     <div className={oculto ? "card-comentario card-spoiler" : "card-comentario"}>
         {spoiler && <SeloSpoiler />}
-        {oculto ? (
+
+        {editando && (
+          <FormComentario onEnviar={editar} 
+            textoI={revelado ?? texto} 
+            spoilerI={spoiler} 
+            enviarB="Salvar" 
+            onCancelar={() => setEditando(false)}     
+          />
+        )}
+
+        {!editando && oculto && (
             <>
                 <p className="comentario-spoiler">
                     <button className="botao-revelar" onClick={revelar} type="button">
@@ -34,9 +70,38 @@ export function ComentarioItem({ id, texto, spoiler }: ComentarioItemProps) {
                     </button>
                 </p>
             </>
-        ) : (
+        )} 
+        {!editando && !oculto && (
             <p className="comentario-texto">{revelado ?? texto}</p>
         )}
+        {erro && (
+            <p className="comentario-erro" role="alert">
+                {erro}
+            </p>
+        )}
+        {!editando && (
+          <div className="comentario-botoes">
+            {editavel && !oculto &&(
+              <button type="button" className="botao-revelar" onClick={() => setEditando(true)}>
+                Editar
+              </button>
+            )}
+            {excluivel && (
+              <button type="button" className="botao-revelar" onClick={() => setConfirmando(true)}>
+                Excluir
+              </button>
+            )}
+          </div>
+        )}
+        <ConfirmDialog 
+          aberto={confirmando}
+          titulo="Excluir comentário"
+          mensagem="Deseja excluir o comentário?"
+          textoConfirmar="Excluir"
+          onCancelar={() => setConfirmando(false)} 
+          onConfirmar={excluir}
+          
+        />
     </div>
   );
 }

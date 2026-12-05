@@ -81,3 +81,17 @@ export async function listarComentarios(slug: string, pagina: number, contemSpoi
     );
     return resposta.data;
 }
+
+export async function editarComentario(id: string, texto: string, contemSpoiler: boolean) {
+    await api.patch(`/comentarios/${encodeURIComponent(id)}`, { texto, contemSpoiler })
+        .catch(() => {
+            throw new Error("Não foi possível editar o comentário.");
+        });
+}
+
+export async function excluirComentario(id: string) {
+    await api.delete(`/comentarios/${encodeURIComponent(id)}`)
+        .catch(() => {
+            throw new Error("Não foi possível excluir o comentário.");
+        });
+}

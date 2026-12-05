@@ -4,11 +4,15 @@ import { useState } from "react";
 
 type FormComentarioProps = {
     onEnviar: (texto: string, contemSpoiler: boolean) => void;
+    textoI?: string;
+    spoilerI?: boolean;
+    enviarB?: string;
+    onCancelar?: () => void;
 }
 
-export function FormComentario({onEnviar}: FormComentarioProps) {
-    const [texto, setTexto] = useState("");
-    const [contemSpoiler, setSpoiler] = useState(false);
+export function FormComentario({onEnviar, textoI = "", spoilerI = false, enviarB = "Enviar", onCancelar}: FormComentarioProps) {
+    const [texto, setTexto] = useState(textoI);
+    const [contemSpoiler, setSpoiler] = useState(spoilerI);
     const [erro, setErro] = useState("");
 
     async function enviar(){

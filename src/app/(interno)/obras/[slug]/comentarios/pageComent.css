@@ -185,3 +185,9 @@
     opacity: 0.4;
     cursor: not-allowed;
 }
+
+.comentario-botoes{
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+}

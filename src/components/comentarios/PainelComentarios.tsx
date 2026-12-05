@@ -3,7 +3,7 @@
 import { ComentarioItem } from "./ComentarioItem";
 import { useRouter } from "next/navigation";
 import { FormComentario } from "./FormComentario";
-import {listarComentarios, postComentario, type RespostaComentarios} from "../../services/comentarios";
+import {listarComentarios, postComentario, type RespostaComentarios, editarComentario, excluirComentario} from "../../services/comentarios";
 import Link from "next/link";
 import { useAuth } from "../../contexts/AuthContext";
 import { useEffect, useState } from "react";
@@ -43,6 +43,20 @@ export function PainelComentarios({ slug, tituloObra, obraId }: PainelComentario
     async function comentar(texto: string, contemSpoiler: boolean) {
         await postComentario(obraId, texto, contemSpoiler);
         await carregar();
+    }
+
+    async function editar(id: string, texto: string, contemSpoiler: boolean) {
+        await editarComentario(id, texto, contemSpoiler);
+        await carregar();
+    }
+
+    async function excluir(id: string) {
+        await excluirComentario(id);
+        if(resposta?.dados.length === 1 && pagina > 1){
+            setPagina(pagina - 1);
+        } else {
+            await carregar();
+        }
     }
 
     return (
@@ -113,7 +127,12 @@ export function PainelComentarios({ slug, tituloObra, obraId }: PainelComentario
                                 {resposta.meta.total} comentário(s)
                             </div>
                             {resposta.dados.map((c) => (
-                                <ComentarioItem key={c.id} id={c.id} texto={c.texto} spoiler={c.contemSpoiler} />
+                                <ComentarioItem key={c.id} id={c.id} texto={c.texto} spoiler={c.contemSpoiler} 
+                                    editavel={c.usuarioId === account?.id && hasPermission("comentarios:editar_proprio")}
+                                    excluivel={c.usuarioId === account?.id && hasPermission("comentarios:remover_proprio")}
+                                    onEditar={editar}
+                                    onExcluir={excluir}
+                                />
                             ))}
                         </>
                     )}
