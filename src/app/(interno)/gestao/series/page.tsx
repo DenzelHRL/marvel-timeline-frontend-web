@@ -11,6 +11,7 @@ import {
   listarSeries,
   type Serie,
 } from "@/services/series";
+import styles from "./series.module.css";
 
 const colunas: Coluna<Serie>[] = [
   { key: "titulo", header: "Titulo" },
@@ -138,7 +139,7 @@ export default function GestaoSeriesPage() {
 
   if (!podeEditar) {
     return (
-      <section>
+      <section className={styles.pagina}>
         <h1>Acesso negado</h1>
         <p>Voce nao pode acessar esta pagina.</p>
       </section>
@@ -146,11 +147,11 @@ export default function GestaoSeriesPage() {
   }
 
   return (
-    <section>
+    <section className={styles.pagina}>
       <h1>Gestao de series</h1>
 
-      <div>
-        <button type="button" onClick={abrirNova}>
+      <div className={styles.barra}>
+        <button type="button" className={styles.btn} onClick={abrirNova}>
           Nova serie
         </button>
 
@@ -166,7 +167,7 @@ export default function GestaoSeriesPage() {
       </div>
 
       {nova && (
-        <form onSubmit={criar}>
+        <form className={styles.form} onSubmit={criar}>
           <input
             placeholder="Titulo"
             value={titulo}
@@ -182,14 +183,16 @@ export default function GestaoSeriesPage() {
             value={desc}
             onChange={(e) => setDesc(e.target.value)}
           />
-          <button type="submit">Salvar</button>
-          {erroForm && <p>{erroForm}</p>}
+          <button type="submit" className={styles.btn}>
+            Salvar
+          </button>
+          {erroForm && <p className={styles.erro}>{erroForm}</p>}
         </form>
       )}
 
       {carregando && <p>Carregando...</p>}
-      {erro && <p>{erro}</p>}
-      {erroAcao && <p>{erroAcao}</p>}
+      {erro && <p className={styles.erro}>{erro}</p>}
+      {erroAcao && <p className={styles.erro}>{erroAcao}</p>}
 
       {!carregando && !erro && (
         <DataTable
@@ -200,12 +203,17 @@ export default function GestaoSeriesPage() {
           onMudarPagina={setPag}
           renderAcoes={(item) => (
             <>
-              <button type="button" onClick={() => abrirEdicao(item)}>
+              <button
+                type="button"
+                className={styles.btnSec}
+                onClick={() => abrirEdicao(item)}
+              >
                 Editar
               </button>{" "}
               {item.status !== "PUBLICADA" && (
                 <button
                   type="button"
+                  className={styles.btnSec}
                   onClick={() => setAlvo({ serie: item, status: "PUBLICADA" })}
                 >
                   Publicar
@@ -213,6 +221,7 @@ export default function GestaoSeriesPage() {
               )}{" "}
               <button
                 type="button"
+                className={styles.btnSec}
                 disabled={item.status === "ARQUIVADA"}
                 onClick={() => setAlvo({ serie: item, status: "ARQUIVADA" })}
               >
