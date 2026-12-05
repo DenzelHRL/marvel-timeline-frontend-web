@@ -11,12 +11,11 @@
 .caixa {
   width: 100%;
   max-width: 400px;
-  background-color: #202938;
-  color: #f2f3f5;
-  border: 1px solid #323e52;
-  border-radius: 8px;
+  background-color: var(--card);
+  color: var(--card-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
   padding: 20px;
-  font-family: system-ui, sans-serif;
 }
 
 .titulo {
@@ -26,7 +25,7 @@
 
 .mensagem {
   margin: 0 0 18px;
-  color: #d0d5dd;
+  color: var(--muted-foreground);
   font-size: 14px;
 }
 
@@ -38,19 +37,19 @@
 
 .cancelar {
   padding: 8px 14px;
-  border-radius: 6px;
-  border: 1px solid #475569;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
   background: transparent;
-  color: #f2f3f5;
+  color: var(--foreground);
   cursor: pointer;
 }
 
 .confirmar {
   padding: 8px 14px;
-  border-radius: 6px;
+  border-radius: var(--radius);
   border: none;
-  background-color: #c5cb83;
-  color: #10151f;
+  background-color: var(--primary);
+  color: var(--primary-foreground);
   font-weight: 600;
   cursor: pointer;
 }

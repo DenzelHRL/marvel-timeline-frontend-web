@@ -1,9 +1,7 @@
 .pagina {
   min-height: 100vh;
   padding: 24px;
-  background-color: #10151f;
-  color: #f2f3f5;
-  font-family: system-ui, sans-serif;
+  color: var(--foreground);
 }
 
 .topo {
@@ -33,19 +31,24 @@
 .campo select,
 .campo input {
   padding: 8px 10px;
-  border-radius: 6px;
-  border: 1px solid #3a4659;
-  background-color: #202938;
-  color: #f2f3f5;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background-color: var(--card);
+  color: var(--card-foreground);
 }
 
 .limpar {
   padding: 8px 14px;
-  border-radius: 6px;
-  border: 1px solid #c5cb83;
+  border-radius: var(--radius);
+  border: 1px solid var(--primary);
   background: transparent;
-  color: #c5cb83;
+  color: var(--primary);
   cursor: pointer;
+}
+
+.limpar:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 .grade {
@@ -59,9 +62,9 @@
 }
 
 .card {
-  background-color: #202938;
-  border: 1px solid #323e52;
-  border-radius: 8px;
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -69,11 +72,12 @@
 
 .capa {
   height: 180px;
-  background-color: #161d29;
+  background-color: var(--background);
+  border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #9aa5b5;
+  color: var(--muted-foreground);
   font-size: 14px;
 }
 
@@ -92,19 +96,29 @@
 
 .meta {
   font-size: 13px;
-  color: #c5cb83;
+  color: var(--primary);
 }
 
 .resumo {
   margin: 4px 0 0;
   font-size: 14px;
-  color: #d0d5dd;
+  color: var(--muted-foreground);
 }
 
 .vazio {
   max-width: 960px;
   margin: 0 auto;
   padding: 20px;
-  background-color: #202938;
-  border-radius: 8px;
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.paginacao {
+  max-width: 960px;
+  margin: 24px auto 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
 }
