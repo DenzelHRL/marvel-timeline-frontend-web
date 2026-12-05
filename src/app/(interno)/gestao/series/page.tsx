@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { DataTable, type Coluna } from "@/components/DataTable";
@@ -154,6 +155,10 @@ export default function GestaoSeriesPage() {
         <button type="button" className={styles.btn} onClick={abrirNova}>
           Nova serie
         </button>
+
+        <Link href="/gestao/obras" className={styles.btnSec}>
+          Gerenciar obras
+        </Link>
 
         <input
           type="text"

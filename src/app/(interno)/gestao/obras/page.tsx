@@ -208,15 +208,21 @@ export default function GestaoObrasPage() {
       <div className={styles.topo}>
         <h1 className={styles.titulo}>Gestao de obras</h1>
 
-        {podeCriar && (
-          <button
-            type="button"
-            className={styles.botaoPrincipal}
-            onClick={abrirNovaObra}
-          >
-            Nova obra
-          </button>
-        )}
+        <div className={styles.acoesLinha}>
+          <Link href="/gestao/series" className={styles.botaoSecundario}>
+            Gerenciar series
+          </Link>
+
+          {podeCriar && (
+            <button
+              type="button"
+              className={styles.botaoPrincipal}
+              onClick={abrirNovaObra}
+            >
+              Nova obra
+            </button>
+          )}
+        </div>
       </div>
 
       <div className={styles.filtros}>

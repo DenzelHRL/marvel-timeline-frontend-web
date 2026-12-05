@@ -2,10 +2,14 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useAuth } from "@/contexts/AuthContext";
 import { listarObras, type Obra } from "@/services/obras";
 import styles from "./obras.module.css";
 
 export default function ObrasPage() {
+  const { hasPermission } = useAuth();
+  const podeGerenciar = hasPermission("obras:editar");
+
   const [obras, setObras] = useState<Obra[]>([]);
   const [tipo, setTipo] = useState("");
   const [ano, setAno] = useState("");
@@ -111,6 +115,12 @@ export default function ObrasPage() {
           <button type="button" className={styles.limpar} onClick={limpar}>
             Limpar
           </button>
+
+          {podeGerenciar && (
+            <Link href="/gestao/obras" className={styles.limpar}>
+              Gerenciar obras
+            </Link>
+          )}
         </div>
       </div>
 
