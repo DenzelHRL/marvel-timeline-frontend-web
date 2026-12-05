@@ -113,5 +113,11 @@ export const authService = {
         );
 
         return response.data;
+    },
+
+    //Att conta
+    async updateAccount(dados: UpdateAccountRequest): Promise<Account>{
+        const response = await api.patch<Account>("/usuarios/me", dados);
+        return response.data;
     }
 };
