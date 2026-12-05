@@ -1,3 +1,5 @@
+import styles from "./mapa.module.css";
+
 type BarraProgressoProps = {
   concluidas: number;
   totalObras: number;
@@ -10,7 +12,7 @@ export function BarraProgresso({
   percentualConclusao,
 }: BarraProgressoProps) {
   return (
-    <div>
+    <div className={styles.barraProgresso}>
       <p>
         {concluidas} de {totalObras} obras concluídas ({percentualConclusao}%)
       </p>
