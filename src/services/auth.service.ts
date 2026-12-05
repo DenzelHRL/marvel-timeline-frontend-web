@@ -36,12 +36,6 @@ interface PermissionPage {
     };
 }
 
-export interface RegisterRequest{
-    nome: string;
-    email: string;
-    senha: string;
-}
-
 const limite_permissoes_pag = 50;
 
 //Cadastro
