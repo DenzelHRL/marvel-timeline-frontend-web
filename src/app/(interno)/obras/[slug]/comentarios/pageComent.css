@@ -123,7 +123,8 @@
     color: #f2f3f5;
 }
 
-.form-comentario-esquerda button {
+.form-comentario-esquerda button,
+.filtro-comentarios button {
     border-radius: 4px;
     padding: 4px 8px;
     font-weight: 600;

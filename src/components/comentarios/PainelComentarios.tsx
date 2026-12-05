@@ -77,17 +77,17 @@ export function PainelComentarios({ slug, tituloObra, obraId }: PainelComentario
                             </select>
                         </label>
 
-                        <label>
-                           <input
-                                type="checkbox"
-                                checked={meusComent}
-                                onChange={(e) => {
-                                    setMeusComent(e.target.checked);
-                                    setPagina(1);
-                                }}
-                            />{" "}
+                        <button
+                            type="button"
+                            aria-pressed={meusComent}
+                            className={meusComent ? "spoilerBotao" : "spoilerBotaoSoQueNao"}
+                            onClick={() => {
+                                setMeusComent(!meusComent);
+                                setPagina(1);
+                            }}
+                        >
                             Meus comentários
-                        </label>
+                        </button>
                     </header>
 
                     {erro && (
