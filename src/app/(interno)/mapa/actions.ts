@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { marcarObraComoVista, desmarcarObraComoVista } from "../../../services/progresso";
+import { getSessionToken } from "@/lib/auth-server";
 
 export async function marcarComoVistaAction(
   _mensagemAnterior: string | null,
@@ -13,13 +14,10 @@ export async function marcarComoVistaAction(
     return "Selecione uma obra.";
   }
 
-  const token =
-    process.env.NODE_ENV === "development"
-      ? process.env.MARVEL_DEV_ACCESS_TOKEN
-      : undefined;
+  const token = await getSessionToken();
 
   if (!token) {
-    return "Token de teste indisponível.";
+    return "Faça login para atualizar seu progresso.";
   }
 
   try {
@@ -42,13 +40,10 @@ export async function desmarcarComoVistaAction(
     return "Selecione uma obra.";
   }
 
-  const token =
-    process.env.NODE_ENV === "development"
-      ? process.env.MARVEL_DEV_ACCESS_TOKEN
-      : undefined;
+  const token = await getSessionToken();
 
   if (!token) {
-    return "Token de teste indisponível.";
+    return "Faça login para atualizar seu progresso.";
   }
 
   try {

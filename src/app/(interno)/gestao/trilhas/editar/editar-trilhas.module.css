@@ -1,0 +1,132 @@
+.pagina {
+  width: min(52rem, calc(100% - 2rem));
+  margin: clamp(1rem, 4vw, 2rem) auto;
+  padding: clamp(1rem, 4vw, 2rem);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--card-foreground);
+  color-scheme: dark;
+  overflow-wrap: anywhere;
+}
+
+.pagina h1 {
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.pagina a {
+  color: var(--primary);
+  text-underline-offset: 0.2em;
+  text-decoration: underline;
+}
+
+.pagina > a {
+  display: inline-block;
+  margin-block: 0.5rem;
+}
+
+.pagina details {
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--background);
+}
+
+.pagina summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.pagina h2 {
+  margin-top: 1rem;
+  font-weight: 700;
+}
+
+.pagina ol {
+  padding-left: 1.5rem;
+  list-style: decimal;
+}
+
+.pagina li {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.pagina form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+  margin-block: 0.75rem;
+}
+
+.pagina form > p {
+  flex-basis: 100%;
+  min-width: 0;
+}
+
+.pagina label {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--muted-foreground);
+  font-weight: 600;
+}
+
+.pagina :is(input:not([type="hidden"]), select, textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--input);
+  border-radius: var(--radius);
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.pagina textarea {
+  min-height: 5rem;
+  resize: vertical;
+}
+
+.pagina button {
+  min-height: 2.75rem;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pagina button:enabled:hover {
+  background: var(--accent);
+}
+
+.pagina > form:first-of-type > button {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.pagina > form:first-of-type > button:enabled:hover {
+  background: color-mix(in srgb, var(--primary) 88%, var(--foreground));
+}
+
+.pagina button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.pagina [role="alert"] {
+  color: var(--destructive);
+}
+
+.pagina :focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}

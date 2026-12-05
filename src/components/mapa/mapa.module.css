@@ -1,15 +1,178 @@
-.cartazes {
+.paginaMapa {
+  display: grid;
+  gap: clamp(1rem, 2vw, 1.5rem);
+  width: min(90rem, calc(100% - 2rem));
+  margin-inline: auto;
+  padding-block: clamp(1.25rem, 3vw, 2rem) 2.5rem;
+}
+
+.topoMapa {
   display: flex;
   flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+}
+
+.tituloMapa {
+  display: grid;
+  gap: 0.875rem;
+  flex: 1 1 27rem;
+  min-width: 0;
+  padding-inline-start: clamp(0.75rem, 2vw, 1.25rem);
+  border-inline-start: 3px solid var(--primary);
+}
+
+.tituloMapa h1 {
+  font-size: clamp(1.75rem, 4vw, 3rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+
+.seletorTrilha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.375rem 0.5rem;
+  width: min(100%, 36rem);
+}
+
+.seletorTrilha label {
+  grid-column: 1 / -1;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.seletorTrilha :is(select, button),
+.paginacao :is(a, button) {
+  min-height: 2.75rem;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-weight: 600;
+}
+
+.seletorTrilha select {
+  min-width: 0;
+  background: var(--card);
+  color: var(--card-foreground);
+  color-scheme: dark;
+}
+
+.seletorTrilha button {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  cursor: pointer;
+}
+
+.seletorTrilha button:hover {
+  background: color-mix(in srgb, var(--primary) 88%, var(--foreground));
+}
+
+.barraProgresso {
+  display: grid;
+  gap: 0.5rem;
+  width: min(100%, 20rem);
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.barraProgresso progress {
+  display: block;
+  appearance: none;
+  width: 100%;
+  height: 0.5rem;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  background: var(--secondary);
+  accent-color: var(--primary);
+}
+
+.barraProgresso progress::-webkit-progress-bar {
+  background: var(--secondary);
+}
+
+.barraProgresso progress::-webkit-progress-value {
+  border-radius: 999px;
+  background: var(--primary);
+}
+
+.barraProgresso progress::-moz-progress-bar {
+  border-radius: 999px;
+  background: var(--primary);
+}
+
+.paginacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.paginacao :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--card);
+  color: var(--card-foreground);
+}
+
+.paginacao a:hover {
+  background: var(--accent);
+}
+
+.paginacao button:disabled {
+  opacity: 0.6;
+}
+
+.paginacao span {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.seletorTrilha :is(select, button):focus-visible,
+.paginacao a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+.avisoMapa {
+  width: fit-content;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--card-foreground);
+}
+
+.avisoMapa[role="alert"] {
+  color: var(--destructive);
+}
+
+@media (max-width: 29rem) {
+  .seletorTrilha {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.cartazes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
   gap: 0.75rem;
-  margin-block: 1rem;
   padding: 0.75rem;
-  border: 1px solid #2a3850;
+  border: 1px solid var(--border);
   border-radius: 1rem;
-  background:
-    radial-gradient(ellipse at 20% 0%, #233651, transparent 55%),
-    radial-gradient(ellipse at 85% 100%, #28213d, transparent 50%),
-    #0b1120;
+  background: var(--background);
+  position: relative;
+  container-type: inline-size;
 }
 
 .cartaz {
@@ -18,26 +181,27 @@
   flex-direction: column;
   justify-content: space-between;
   gap: 0.75rem;
-  width: min(10rem, 100%);
+  width: 100%;
   aspect-ratio: 2 / 3;
   padding: 1rem;
-  border: 2px solid #445167;
+  border: 2px solid var(--border);
   border-radius: 0.75rem;
-  background: linear-gradient(160deg, #202938, #10151f);
-  color: #f2f3f5;
+  background: var(--card);
+  color: var(--card-foreground);
   font-family: system-ui, sans-serif;
   text-align: left;
   overflow-wrap: anywhere;
   cursor: pointer;
+  position: relative;
 }
 
 .cartaz[aria-pressed="true"] {
-  border-color: #c5cb83;
-  box-shadow: inset 0 0 0 1px #c5cb83;
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
 }
 
 .cartaz:focus-visible {
-  outline: 3px solid #5c682f;
+  outline: 3px solid var(--ring);
   outline-offset: 3px;
 }
 
@@ -53,13 +217,103 @@
   object-fit: contain;
 }
 
-@media (min-width: 56rem) {
-  .cartazes {
-    align-items: flex-start;
-  }
+.ficha {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  border-radius: 0.75rem;
+  background: var(--card);
+  color: var(--card-foreground);
+}
 
-  .cartaz:nth-child(even) {
-    margin-top: 2rem;
+.ficha h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.ficha > a,
+.ficha button {
+  width: fit-content;
+  padding: 0.625rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+}
+
+.ficha > a {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-weight: 600;
+}
+
+.ficha button:disabled {
+  opacity: 0.6;
+}
+
+.ficha :is(a, button):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+.ficha [role="alert"] {
+  margin-top: 0.5rem;
+  color: var(--destructive);
+}
+
+.composicao {
+  display: grid;
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (min-width: 48rem) {
+  .cartazes {
+    --espaco-cartazes: clamp(1.75rem, 4vw, 4.5rem);
+    grid-template-columns: repeat(3, minmax(0, 16rem));
+    column-gap: var(--espaco-cartazes);
+    justify-content: center;
   }
 }
 
+@media (min-width: 80rem) {
+  .composicao {
+    grid-template-columns: minmax(0, 7fr) minmax(16rem, 3fr);
+  }
+}
+
+.marcadorDestino {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 2px solid var(--primary);
+  border-radius: 50%;
+  background: var(--card) url("/imagens/CHIBDOOM.webp") center 20% / 140% auto no-repeat;
+}
+
+:global(body):has(.paginaMapa) {
+  background:
+    linear-gradient(to bottom, transparent 36%, #101915e6 68%, #101915 96%),
+    linear-gradient(to right, #101915, transparent 20%),
+    url("/imagens/DoomBG-novo.png") right top / cover no-repeat;
+  background-color: #101915;
+  background-attachment: fixed;
+}
+
+@container (min-width: 52rem) {
+  .cartaz:not(:last-child) {
+    position: relative;
+  }
+
+  .cartaz:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: calc(100% + 2px);
+    width: var(--espaco-cartazes, 0.75rem);
+    border-top: 2px dotted var(--primary);
+    pointer-events: none;
+  }
+}

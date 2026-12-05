@@ -1,11 +1,11 @@
 "use server";
 
-import { criarTrilha,  adicionarEtapa, publicarTrilha, editarTrilha } from "../../../../services/trilhas";
+import { revalidatePath } from "next/cache";
+import { criarTrilha,  adicionarEtapa, publicarTrilha, editarTrilha, editarEtapa, listarEtapasPublicadasDaTrilha, reordenarEtapas, removerEtapa, arquivarTrilha  } from "../../../../services/trilhas";
+import { cookies } from "next/headers";
 
-function obterTokenDeTeste() {
-  return process.env.NODE_ENV === "development"
-    ? process.env.MARVEL_DEV_ACCESS_TOKEN
-    : undefined;
+async function obterTokenDaSessao() {
+  return (await cookies()).get("token")?.value;
 }
 
 
@@ -30,13 +30,10 @@ export async function criarTrilhaAction(
     return { erro: "Preencha o nome, o slug e a descrição." };
   }
 
-  const token =
-    process.env.NODE_ENV === "development"
-      ? process.env.MARVEL_DEV_ACCESS_TOKEN
-      : undefined;
+  const token = await obterTokenDaSessao();
 
   if (!token) {
-    return { erro: "Token de teste indisponível." };
+    return { erro: "Faça login para criar uma trilha." };
   }
 
   try {
@@ -82,10 +79,10 @@ export async function adicionarEtapaAction(
     return { erro: "Selecione uma prioridade." };
   }
 
-  const token = obterTokenDeTeste();
+  const token = await obterTokenDaSessao();
 
   if (!token) {
-    return { erro: "Token de teste indisponível." };
+    return { erro: "Faça login para gerenciar trilhas." };
   }
 
   try {
@@ -121,10 +118,10 @@ export async function publicarTrilhaAction(
     return { erro: "Selecione uma trilha para publicar." };
   }
 
-  const token = obterTokenDeTeste();
+  const token = await obterTokenDaSessao();
 
   if (!token) {
-    return { erro: "Token de teste indisponível." };
+    return { erro: "Faça login para gerenciar trilhas." };
   }
 
   try {
@@ -158,10 +155,10 @@ export async function editarTrilhaAction(
     return { erro: "Informe o nome da trilha." };
   }
 
-  const token = obterTokenDeTeste();
+  const token = await obterTokenDaSessao();
 
   if (!token) {
-    return { erro: "Token de teste indisponível." };
+    return { erro: "Faça login para gerenciar trilhas." };
   }
 
   try {
@@ -182,4 +179,169 @@ export async function editarTrilhaAction(
       erro: erro instanceof Error ? erro.message : "Não foi possível editar a trilha.",
     };
   }
+}
+
+type EstadoEdicaoEtapa = { erro: string } | { sucesso: true } | null;
+
+export async function editarEtapaAction(
+  _estadoAnterior: EstadoEdicaoEtapa,
+  dados: FormData,
+): Promise<EstadoEdicaoEtapa> {
+  const trilhaId = dados.get("trilhaId");
+  const etapaId = dados.get("etapaId");
+  const prioridade = dados.get("prioridade");
+  const justificativa = dados.get("justificativa");
+
+  if (
+    typeof trilhaId !== "string" || !trilhaId.trim() ||
+    typeof etapaId !== "string" || !etapaId.trim()
+  ) {
+    return { erro: "Selecione uma etapa da trilha." };
+  }
+
+  if (prioridade !== "PRINCIPAL" && prioridade !== "CONTEXTO") {
+    return { erro: "Selecione uma prioridade válida." };
+  }
+
+  if (typeof justificativa !== "string") {
+    return { erro: "Campo de justificativa inválido." };
+  }
+
+  const token = await obterTokenDaSessao();
+
+  if (!token) {
+    return { erro: "Faça login para gerenciar trilhas." };
+  }
+
+  try {
+    await editarEtapa(
+      trilhaId.trim(),
+      etapaId.trim(),
+      { prioridade, justificativa: justificativa.trim() || null },
+      token,
+    );
+  } catch (erro) {
+    return {
+      erro: erro instanceof Error ? erro.message : "Não foi possível editar a etapa.",
+    };
+  }
+
+  revalidatePath("/gestao/trilhas/editar");
+  return { sucesso: true };
+}
+
+type EstadoReordenacao = { erro: string } | { sucesso: true } | null;
+
+export async function moverEtapaAction(
+  _estadoAnterior: EstadoReordenacao,
+  dados: FormData,
+): Promise<EstadoReordenacao> {
+  const trilhaId = dados.get("trilhaId");
+  const trilhaSlug = dados.get("trilhaSlug");
+  const etapaId = dados.get("etapaId");
+  const direcao = dados.get("direcao");
+
+  if (
+    typeof trilhaId !== "string" || !trilhaId.trim() ||
+    typeof trilhaSlug !== "string" || !trilhaSlug.trim() ||
+    typeof etapaId !== "string" || !etapaId.trim() ||
+    (direcao !== "subir" && direcao !== "descer")
+  ) {
+    return { erro: "Não foi possível identificar a etapa a mover." };
+  }
+
+  const token = await obterTokenDaSessao();
+
+  if (!token) {
+    return { erro: "Faça login para gerenciar trilhas." };
+  }
+
+  try {
+    const etapas = await listarEtapasPublicadasDaTrilha(trilhaSlug);
+    const etapaIds = etapas.map((etapa) => etapa.id);
+    const atual = etapaIds.indexOf(etapaId);
+    const destino = atual + (direcao === "subir" ? -1 : 1);
+
+    if (atual === -1 || destino < 0 || destino >= etapaIds.length) {
+      return { erro: "A etapa não pode ser movida nessa direção." };
+    }
+
+    [etapaIds[atual], etapaIds[destino]] = [etapaIds[destino], etapaIds[atual]];
+
+    await reordenarEtapas(trilhaId, etapaIds, token);
+  } catch (erro) {
+    return {
+      erro: erro instanceof Error ? erro.message : "Não foi possível mover a etapa.",
+    };
+  }
+
+  revalidatePath("/gestao/trilhas/editar");
+  revalidatePath("/mapa");
+  return { sucesso: true };
+}
+
+type EstadoRemocaoEtapa = { erro: string } | { sucesso: true } | null;
+
+export async function removerEtapaAction(
+  _estadoAnterior: EstadoRemocaoEtapa,
+  dados: FormData,
+): Promise<EstadoRemocaoEtapa> {
+  const trilhaId = dados.get("trilhaId");
+  const etapaId = dados.get("etapaId");
+
+  if (
+    typeof trilhaId !== "string" || !trilhaId.trim() ||
+    typeof etapaId !== "string" || !etapaId.trim()
+  ) {
+    return { erro: "Não foi possível identificar a etapa a remover." };
+  }
+
+  const token = await obterTokenDaSessao();
+
+  if (!token) {
+    return { erro: "Faça login para gerenciar trilhas." };
+  }
+
+  try {
+    await removerEtapa(trilhaId.trim(), etapaId.trim(), token);
+  } catch (erro) {
+    return {
+      erro: erro instanceof Error ? erro.message : "Não foi possível remover a etapa.",
+    };
+  }
+
+  revalidatePath("/gestao/trilhas/editar");
+  revalidatePath("/mapa");
+  return { sucesso: true };
+}
+
+type EstadoArquivamento = { erro: string } | { sucesso: true } | null;
+
+export async function arquivarTrilhaAction(
+  _estadoAnterior: EstadoArquivamento,
+  dados: FormData,
+): Promise<EstadoArquivamento> {
+  const trilhaId = dados.get("trilhaId");
+
+  if (typeof trilhaId !== "string" || !trilhaId.trim()) {
+    return { erro: "Não foi possível identificar a trilha." };
+  }
+
+  const token = await obterTokenDaSessao();
+
+  if (!token) {
+    return { erro: "Faça login para gerenciar trilhas." };
+  }
+
+  try {
+    await arquivarTrilha(trilhaId.trim(), token);
+  } catch (erro) {
+    return {
+      erro: erro instanceof Error ? erro.message : "Não foi possível arquivar a trilha.",
+    };
+  }
+
+  revalidatePath("/gestao/trilhas/editar");
+  revalidatePath("/mapa");
+  return { sucesso: true };
 }
