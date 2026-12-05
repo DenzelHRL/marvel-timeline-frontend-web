@@ -1,9 +1,15 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { DataTable, type Coluna } from "@/components/DataTable";
 import { useAuth } from "@/contexts/AuthContext";
-import { criarSerie, listarSeries, type Serie } from "@/services/series";
+import {
+  alterarStatusSerie,
+  criarSerie,
+  listarSeries,
+  type Serie,
+} from "@/services/series";
 
 const colunas: Coluna<Serie>[] = [
   { key: "titulo", header: "Titulo" },
@@ -22,12 +28,18 @@ export default function GestaoSeriesPage() {
   const [totalPag, setTotalPag] = useState(1);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
+  const [erroAcao, setErroAcao] = useState("");
 
   const [nova, setNova] = useState(false);
   const [titulo, setTitulo] = useState("");
   const [slug, setSlug] = useState("");
   const [desc, setDesc] = useState("");
   const [erroForm, setErroForm] = useState("");
+  const [alvo, setAlvo] = useState<{
+    serie: Serie;
+    status: "PUBLICADA" | "ARQUIVADA";
+  } | null>(null);
+  const [reload, setReload] = useState(0);
 
   useEffect(() => {
     if (!podeEditar) {
@@ -53,7 +65,7 @@ export default function GestaoSeriesPage() {
     }
 
     pegarSeries();
-  }, [podeEditar, busca, pag]);
+  }, [podeEditar, busca, pag, reload]);
 
   async function criar(e: FormEvent) {
     e.preventDefault();
@@ -77,6 +89,20 @@ export default function GestaoSeriesPage() {
       setNova(false);
     } catch {
       setErroForm("Nao foi possivel criar");
+    }
+  }
+
+  async function confirmarStatus() {
+    if (!alvo) return;
+    setErroAcao("");
+    try {
+      await alterarStatusSerie(alvo.serie.id, alvo.status);
+      setRascunhos(rascunhos.filter((s) => s.id !== alvo.serie.id));
+      setAlvo(null);
+      setReload(reload + 1);
+    } catch {
+      setErroAcao("Nao foi possivel mudar o status");
+      setAlvo(null);
     }
   }
 
@@ -133,6 +159,7 @@ export default function GestaoSeriesPage() {
 
       {carregando && <p>Carregando...</p>}
       {erro && <p>{erro}</p>}
+      {erroAcao && <p>{erroAcao}</p>}
 
       {!carregando && !erro && (
         <DataTable
@@ -141,8 +168,36 @@ export default function GestaoSeriesPage() {
           pagina={pag}
           totalPaginas={totalPag}
           onMudarPagina={setPag}
+          renderAcoes={(item) => (
+            <>
+              {item.status !== "PUBLICADA" && (
+                <button
+                  type="button"
+                  onClick={() => setAlvo({ serie: item, status: "PUBLICADA" })}
+                >
+                  Publicar
+                </button>
+              )}{" "}
+              <button
+                type="button"
+                disabled={item.status === "ARQUIVADA"}
+                onClick={() => setAlvo({ serie: item, status: "ARQUIVADA" })}
+              >
+                Arquivar
+              </button>
+            </>
+          )}
         />
       )}
+
+      <ConfirmDialog
+        aberto={alvo !== null}
+        titulo={alvo?.status === "PUBLICADA" ? "Publicar serie" : "Arquivar serie"}
+        mensagem={`Confirmar acao para "${alvo?.serie.titulo ?? ""}"?`}
+        textoConfirmar={alvo?.status === "PUBLICADA" ? "Publicar" : "Arquivar"}
+        onCancelar={() => setAlvo(null)}
+        onConfirmar={confirmarStatus}
+      />
     </section>
   );
 }
