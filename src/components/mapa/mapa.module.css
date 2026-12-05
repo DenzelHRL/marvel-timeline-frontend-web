@@ -1,3 +1,168 @@
+.paginaMapa {
+  display: grid;
+  gap: clamp(1rem, 2vw, 1.5rem);
+  width: min(90rem, calc(100% - 2rem));
+  margin-inline: auto;
+  padding-block: clamp(1.25rem, 3vw, 2rem) 2.5rem;
+}
+
+.topoMapa {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+}
+
+.tituloMapa {
+  display: grid;
+  gap: 0.875rem;
+  flex: 1 1 27rem;
+  min-width: 0;
+  padding-inline-start: clamp(0.75rem, 2vw, 1.25rem);
+  border-inline-start: 3px solid var(--primary);
+}
+
+.tituloMapa h1 {
+  font-size: clamp(1.75rem, 4vw, 3rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+
+.seletorTrilha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.375rem 0.5rem;
+  width: min(100%, 36rem);
+}
+
+.seletorTrilha label {
+  grid-column: 1 / -1;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.seletorTrilha :is(select, button),
+.paginacao :is(a, button) {
+  min-height: 2.75rem;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-weight: 600;
+}
+
+.seletorTrilha select {
+  min-width: 0;
+  background: var(--card);
+  color: var(--card-foreground);
+  color-scheme: dark;
+}
+
+.seletorTrilha button {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  cursor: pointer;
+}
+
+.seletorTrilha button:hover {
+  background: color-mix(in srgb, var(--primary) 88%, var(--foreground));
+}
+
+.barraProgresso {
+  display: grid;
+  gap: 0.5rem;
+  width: min(100%, 20rem);
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.barraProgresso progress {
+  display: block;
+  appearance: none;
+  width: 100%;
+  height: 0.5rem;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  background: var(--secondary);
+  accent-color: var(--primary);
+}
+
+.barraProgresso progress::-webkit-progress-bar {
+  background: var(--secondary);
+}
+
+.barraProgresso progress::-webkit-progress-value {
+  border-radius: 999px;
+  background: var(--primary);
+}
+
+.barraProgresso progress::-moz-progress-bar {
+  border-radius: 999px;
+  background: var(--primary);
+}
+
+.paginacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.paginacao :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--card);
+  color: var(--card-foreground);
+}
+
+.paginacao a:hover {
+  background: var(--accent);
+}
+
+.paginacao button:disabled {
+  opacity: 0.6;
+}
+
+.paginacao span {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.seletorTrilha :is(select, button):focus-visible,
+.paginacao a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+.avisoMapa {
+  width: fit-content;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--card-foreground);
+}
+
+.avisoMapa[role="alert"] {
+  color: var(--destructive);
+}
+
+@media (max-width: 29rem) {
+  .seletorTrilha {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .cartazes {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
@@ -32,7 +197,7 @@
 
 .cartaz[aria-pressed="true"] {
   border-color: var(--primary);
-  box-shadow: inset 0 0 0 1p xvar(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
 }
 
 .cartaz:focus-visible {
@@ -100,8 +265,6 @@
   display: grid;
   gap: 1rem;
   align-items: start;
-  width: min(90rem, calc(100% - 2rem));
-  margin: 1rem auto;
 }
 
 @media (min-width: 48rem) {
