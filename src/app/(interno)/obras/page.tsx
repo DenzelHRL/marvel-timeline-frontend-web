@@ -14,6 +14,7 @@ export default function ObrasPage() {
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
   const [tentativa, setTentativa] = useState(0);
+  const [imgErro, setImgErro] = useState<string[]>([]);
 
   const limite = 8;
 
@@ -134,8 +135,12 @@ export default function ObrasPage() {
             {obras.map((obra) => (
               <li key={obra.id} className={styles.card}>
                 <div className={styles.capa}>
-                  {obra.imagemUrl ? (
-                    <img src={obra.imagemUrl} alt={obra.titulo} />
+                  {obra.imagemUrl && !imgErro.includes(obra.id) ? (
+                    <img
+                      src={obra.imagemUrl}
+                      alt={obra.titulo}
+                      onError={() => setImgErro([...imgErro, obra.id])}
+                    />
                   ) : (
                     <span>Sem imagem</span>
                   )}
