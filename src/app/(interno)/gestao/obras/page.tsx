@@ -14,6 +14,7 @@ import {
   listarObrasAdmin,
   type Obra,
 } from "@/services/obras";
+import { listarSeries, type Serie } from "@/services/series";
 import styles from "./gestao.module.css";
 
 const colunas: Coluna<Obra>[] = [
@@ -42,6 +43,7 @@ export default function GestaoObrasPage() {
   const podeCriar = hasPermission("obras:criar");
 
   const [obras, setObras] = useState<Obra[]>([]);
+  const [series, setSeries] = useState<Serie[]>([]);
   const [tipo, setTipo] = useState("");
   const [status, setStatus] = useState("");
   const [pagina, setPagina] = useState(1);
@@ -102,6 +104,13 @@ export default function GestaoObrasPage() {
       cancelado = true;
     };
   }, [podeEditar, tipo, status, pagina, recarregar]);
+
+  useEffect(() => {
+    if (!podeEditar) return;
+    listarSeries({ limite: 50 })
+      .then((res) => setSeries(res.dados))
+      .catch(() => {});
+  }, [podeEditar]);
 
   function abrirNovaObra() {
     setErroAcao("");
@@ -321,6 +330,7 @@ export default function GestaoObrasPage() {
       <FormModalObra
         aberto={modalAberto}
         obraInicial={obraEmEdicao}
+        series={series}
         onSalvar={salvarObra}
         onFechar={() => {
           setModalAberto(false);

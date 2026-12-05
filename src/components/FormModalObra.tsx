@@ -20,6 +20,7 @@ export type ObraFormDados = {
 type FormModalObraProps = {
   aberto: boolean;
   obraInicial?: ObraFormDados | null;
+  series?: { id: string; titulo: string }[];
   onSalvar: (dados: ObraFormDados) => Promise<void> | void;
   onFechar: () => void;
 };
@@ -40,6 +41,7 @@ function lerMensagemErro(err: unknown) {
 export function FormModalObra({
   aberto,
   obraInicial,
+  series,
   onSalvar,
   onFechar,
 }: FormModalObraProps) {
@@ -212,12 +214,26 @@ export function FormModalObra({
           {tipo === "TEMPORADA" && (
             <>
               <label className={styles.campo}>
-                Serie (ID)
-                <input
-                  type="text"
-                  value={serieId}
-                  onChange={(e) => setSerieId(e.target.value)}
-                />
+                Serie
+                {series && series.length > 0 ? (
+                  <select
+                    value={serieId}
+                    onChange={(e) => setSerieId(e.target.value)}
+                  >
+                    <option value="">Selecione...</option>
+                    {series.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.titulo}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <input
+                    type="text"
+                    value={serieId}
+                    onChange={(e) => setSerieId(e.target.value)}
+                  />
+                )}
               </label>
 
               <label className={styles.campo}>
