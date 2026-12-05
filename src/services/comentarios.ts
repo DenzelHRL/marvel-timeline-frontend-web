@@ -28,22 +28,7 @@ type Pagina<T> = {
     };
 };
 
-async function consultarPagina<T>(endpoint: string): Promise<Pagina<T>> {
-    const p1 = process.env.MARVEL_API_URL ?? "http://localhost:3000";
-    const resposta = await fetch(new URL(endpoint, p1), { cache: "no-store"});
-
-    if (!resposta.ok) {
-        throw new Error(`Erro ao consultar a API. HTTP ${resposta.status}`);
-    }
-
-    return resposta.json();
-}
-
-export async function buscarComentariosObra(slug: string, pagina: number) {
-    return consultarPagina<ComentarioApi>(
-        `/obras/${encodeURIComponent(slug)}/comentarios?pagina=${pagina}&limite=20`,
-    );
-}
+export type RespostaComentarios = Pagina<ComentarioApi>;
 
 export async function buscarObra(slug: string): Promise<ObraApi> {
     const p1 = process.env.MARVEL_API_URL ?? "http://localhost:3000";
@@ -80,4 +65,19 @@ export async function postComentario(obraId: string, texto: string, contemSpoile
         }
         throw new Error("Não foi possível publicar o comentário.");
     }
+}
+
+export async function listarComentarios(slug: string, pagina: number, contemSpoiler: string, usuarioId: string) {
+    const resposta = await api.get<RespostaComentarios>(
+        `/obras/${encodeURIComponent(slug)}/comentarios`,
+        {
+            params: {
+                pagina,
+                limite: 10,
+                contemSpoiler: contemSpoiler || undefined,
+                usuarioId: usuarioId || undefined,
+            },
+        },
+    );
+    return resposta.data;
 }

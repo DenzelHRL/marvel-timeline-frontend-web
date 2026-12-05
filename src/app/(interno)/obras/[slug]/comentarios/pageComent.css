@@ -149,3 +149,38 @@
     margin-right: 10px;
     text-decoration: underline;
 }
+
+.filtro-comentarios {
+    display: flex;
+    gap: 12px;
+    color: #f2f3f5;
+    height: 80%;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.filtro-comentarios label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.filtro-comentarios select {
+    background: #202938;
+    border: 1px solid #c5cb83;
+    border-radius: 4px;
+    padding: 4px 8px;
+}
+
+.paginacao {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin: 16px 10px;
+}
+
+.botao-revelar:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}

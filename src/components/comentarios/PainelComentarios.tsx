@@ -3,29 +3,46 @@
 import { ComentarioItem } from "./ComentarioItem";
 import { useRouter } from "next/navigation";
 import { FormComentario } from "./FormComentario";
-import {postComentario} from "../../services/comentarios";
+import {listarComentarios, postComentario, type RespostaComentarios} from "../../services/comentarios";
 import Link from "next/link";
 import { useAuth } from "../../contexts/AuthContext";
+import { useEffect, useState } from "react";
 
 type PainelComentariosProps = {
-    comentarios: {
-        id: string;
-        texto: string;
-        spoiler: boolean;
-    }[];
     slug: string;
     obraId: string;
     tituloObra: string;
 };
 
-export function PainelComentarios({ slug, obraId, comentarios, tituloObra }: PainelComentariosProps) {
+export function PainelComentarios({ slug, tituloObra, obraId }: PainelComentariosProps) {
 
     const router = useRouter();
-    const { hasPermission } = useAuth();
+    const { account, hasPermission } = useAuth();
+    const [pagina, setPagina] = useState(1);
+    const [spoiler, setSpoiler] = useState("");
+    const [meusComent, setMeusComent] = useState(false);
+    const [resposta, setResposta] = useState<RespostaComentarios | null>(null);
+    const [erro, setErro] = useState(false);
+
+    const totalPaginas = resposta?.meta.totalPaginas ?? 1;
+
+    async function carregar() {
+        try {
+            const usuarioId = meusComent && account ? account.id : "";
+            setResposta(await listarComentarios(slug, pagina, spoiler, usuarioId));
+            setErro(false);
+        } catch {
+            setErro(true);
+        }
+    }
+
+    useEffect(() => {
+        carregar();
+    }, [slug, pagina, spoiler, meusComent]);
 
     async function comentar(texto: string, contemSpoiler: boolean) {
         await postComentario(obraId, texto, contemSpoiler);
-        router.refresh();
+        await carregar();
     }
 
     return (
@@ -35,27 +52,97 @@ export function PainelComentarios({ slug, obraId, comentarios, tituloObra }: Pai
                     <h3>← {tituloObra}</h3>
                 </Link>
             </div>
-
-            {hasPermission("comentarios:criar") && (
-                <div className="card-comentario">
-                    <FormComentario onEnviar={comentar} />
-                </div>
-            )}
             
-            {comentarios.length === 0 ? (
-                <p className="comentario-texto">Nenhum comentário.</p>
-            ) : (
-                <>
-                    <div className="quantidade-comentarios">
-                        {comentarios.length} comentário(s)
+            <div className="comentarios-layout">
+                <div className="comentarios-coluna">
+                    {hasPermission("comentarios:criar") && (
+                        <div className="card-comentario">
+                            <FormComentario onEnviar={comentar} />
+                        </div>
+                    )}
+
+                    <header className="card-comentario filtro-comentarios">
+                        <label>
+                            Comentários: {" "}
+                            <select
+                                value={spoiler}
+                                onChange={(e) => {
+                                    setSpoiler(e.target.value);
+                                    setPagina(1);
+                                }}
+                            >
+                                <option value="">Todos</option>
+                                <option value="true">Com spoiler</option>
+                                <option value="false">Sem spoiler</option>
+                            </select>
+                        </label>
+
+                        <label>
+                           <input
+                                type="checkbox"
+                                checked={meusComent}
+                                onChange={(e) => {
+                                    setMeusComent(e.target.checked);
+                                    setPagina(1);
+                                }}
+                            />{" "}
+                            Meus comentários
+                        </label>
+                    </header>
+
+                    {erro && (
+                        <>
+                            <p className="comentario-texto">Não foi possível carregar os comentários.</p>
+                            <button type="button" className="botao-revelar" onClick={carregar}>
+                                Tentar de novo
+                            </button>
+                        </>
+                    )}
+
+                    {resposta === null && !erro && (
+                        <p className="comentario-texto">Carregando...</p>
+                    )}
+
+                    {resposta?.dados.length === 0 && (
+                        <p className="comentario-texto">Nenhum comentário.</p>
+                    )}
+
+                    {resposta && resposta.dados.length > 0 && (
+                        <>
+                            <div className="quantidade-comentarios">
+                                {resposta.meta.total} comentário(s)
+                            </div>
+                            {resposta.dados.map((c) => (
+                                <ComentarioItem key={c.id} id={c.id} texto={c.texto} spoiler={c.contemSpoiler} />
+                            ))}
+                        </>
+                    )}
+
+                    <div className="paginacao">
+                        <button
+                            type="button"
+                            className="botao-revelar"
+                            onClick={() => setPagina(pagina - 1)}
+                            disabled={pagina <= 1}
+                        >
+                            Anterior
+                        </button>
+
+                        <span>
+                            Página {pagina} de {totalPaginas}
+                        </span>
+
+                        <button
+                            type="button"
+                            className="botao-revelar"
+                            onClick={() => setPagina(pagina + 1)}
+                            disabled={pagina >= totalPaginas}
+                        >
+                            Próximo
+                        </button>
                     </div>
-                    <div>
-                        {comentarios.map((c) => (
-                            <ComentarioItem key={c.id} id={c.id} texto={c.texto} spoiler={c.spoiler} />
-                        ))}
-                    </div>
-                </>
-            )}
+                </div>
+            </div>
         </>
-    );
+    )
 }
