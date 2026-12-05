@@ -6,6 +6,7 @@ import { DataTable, type Coluna } from "@/components/DataTable";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   alterarStatusSerie,
+  atualizarSerie,
   criarSerie,
   listarSeries,
   type Serie,
@@ -31,6 +32,7 @@ export default function GestaoSeriesPage() {
   const [erroAcao, setErroAcao] = useState("");
 
   const [nova, setNova] = useState(false);
+  const [editando, setEditando] = useState<Serie | null>(null);
   const [titulo, setTitulo] = useState("");
   const [slug, setSlug] = useState("");
   const [desc, setDesc] = useState("");
@@ -67,6 +69,24 @@ export default function GestaoSeriesPage() {
     pegarSeries();
   }, [podeEditar, busca, pag, reload]);
 
+  function abrirNova() {
+    setEditando(null);
+    setTitulo("");
+    setSlug("");
+    setDesc("");
+    setErroForm("");
+    setNova(!nova);
+  }
+
+  function abrirEdicao(item: Serie) {
+    setEditando(item);
+    setTitulo(item.titulo);
+    setSlug(item.slug);
+    setDesc(item.descricao);
+    setErroForm("");
+    setNova(true);
+  }
+
   async function criar(e: FormEvent) {
     e.preventDefault();
     setErroForm("");
@@ -77,18 +97,28 @@ export default function GestaoSeriesPage() {
     }
 
     try {
-      const criada = await criarSerie({
+      const dados = {
         titulo: titulo.trim(),
         slug: slug.trim(),
         descricao: desc.trim(),
-      });
-      setRascunhos([criada, ...rascunhos]);
+      };
+
+      if (editando) {
+        const att = await atualizarSerie(editando.id, dados);
+        setRascunhos(rascunhos.map((s) => (s.id === att.id ? att : s)));
+        setReload(reload + 1);
+      } else {
+        const criada = await criarSerie(dados);
+        setRascunhos([criada, ...rascunhos]);
+      }
+
       setTitulo("");
       setSlug("");
       setDesc("");
+      setEditando(null);
       setNova(false);
     } catch {
-      setErroForm("Nao foi possivel criar");
+      setErroForm("Nao foi possivel salvar");
     }
   }
 
@@ -120,7 +150,7 @@ export default function GestaoSeriesPage() {
       <h1>Gestao de series</h1>
 
       <div>
-        <button type="button" onClick={() => setNova(!nova)}>
+        <button type="button" onClick={abrirNova}>
           Nova serie
         </button>
 
@@ -170,6 +200,9 @@ export default function GestaoSeriesPage() {
           onMudarPagina={setPag}
           renderAcoes={(item) => (
             <>
+              <button type="button" onClick={() => abrirEdicao(item)}>
+                Editar
+              </button>{" "}
               {item.status !== "PUBLICADA" && (
                 <button
                   type="button"
