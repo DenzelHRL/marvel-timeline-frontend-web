@@ -3,7 +3,7 @@
 import { ComentarioItem } from "./ComentarioItem";
 import { useRouter } from "next/navigation";
 import { FormComentario } from "./FormComentario";
-import {listarComentarios, postComentario, type RespostaComentarios, editarComentario, excluirComentario} from "../../services/comentarios";
+import {listarComentarios, postComentario, type RespostaComentarios, editarComentario, excluirComentario, admComentario} from "../../services/comentarios";
 import Link from "next/link";
 import { useAuth } from "../../contexts/AuthContext";
 import { useEffect, useState } from "react";
@@ -52,6 +52,15 @@ export function PainelComentarios({ slug, tituloObra, obraId }: PainelComentario
 
     async function excluir(id: string) {
         await excluirComentario(id);
+        if(resposta?.dados.length === 1 && pagina > 1){
+            setPagina(pagina - 1);
+        } else {
+            await carregar();
+        }
+    }
+
+    async function ocultar(id: string) {
+        await admComentario(id, "OCULTO");
         if(resposta?.dados.length === 1 && pagina > 1){
             setPagina(pagina - 1);
         } else {
@@ -130,8 +139,7 @@ export function PainelComentarios({ slug, tituloObra, obraId }: PainelComentario
                                 <ComentarioItem key={c.id} id={c.id} texto={c.texto} spoiler={c.contemSpoiler} 
                                     editavel={c.usuarioId === account?.id && hasPermission("comentarios:editar_proprio")}
                                     excluivel={c.usuarioId === account?.id && hasPermission("comentarios:remover_proprio")}
-                                    onEditar={editar}
-                                    onExcluir={excluir}
+                                    onEditar={editar} onExcluir={excluir} onOcultar={ocultar} admMode={hasPermission("comentarios:moderar")}
                                 />
                             ))}
                         </>

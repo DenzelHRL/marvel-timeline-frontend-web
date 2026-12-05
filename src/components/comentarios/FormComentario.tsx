@@ -58,9 +58,16 @@ export function FormComentario({onEnviar, textoI = "", spoilerI = false, enviarB
                         SPOILER
                     </button>
                 </div>
-                <button type="button" className="botao-revelar" onClick={enviar}>
-                    Enviar
-                </button>
+                <div className="form-comentario-esquerda">
+                    {onCancelar && (
+                        <button type="button" className="botao-revelar" onClick={onCancelar}>
+                            Cancelar
+                        </button>
+                    )}
+                    <button type="button" className="botao-revelar" onClick={enviar}>
+                        {enviarB}
+                    </button>
+                </div>
             </div>
         </div>
     )

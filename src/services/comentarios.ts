@@ -95,3 +95,11 @@ export async function excluirComentario(id: string) {
             throw new Error("Não foi possível excluir o comentário.");
         });
 }
+
+export async function admComentario(id: string, status: "OCULTO" | "PUBLICADO") {
+    await api.patch(`/admin/comentarios/${encodeURIComponent(id)}/moderacao`, { status})
+        .catch(() => {
+            throw new Error("Não foi possível moderar o comentário.");
+        })
+
+}

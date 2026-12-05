@@ -14,9 +14,11 @@ type ComentarioItemProps = {
   excluivel: boolean;
   onEditar: (id: string, texto: string, contemSpoiler: boolean) => Promise<void>;
   onExcluir: (id: string) => Promise<void>;
+  admMode: boolean;
+  onOcultar: (id: string) => Promise<void>;
 };
 
-export function ComentarioItem({ id, texto, spoiler, editavel, excluivel, onEditar, onExcluir }: ComentarioItemProps) {
+export function ComentarioItem({ id, texto, spoiler, editavel, excluivel, onEditar, onExcluir, admMode, onOcultar }: ComentarioItemProps) {
   const [revelado, setRevelado] = useState<string | null>(null);
   const [editando, setEditando] = useState(false);
   const [confirmando, setConfirmando] = useState(false);
@@ -44,6 +46,15 @@ export function ComentarioItem({ id, texto, spoiler, editavel, excluivel, onEdit
     setErro("");
     try{
       await onExcluir(id);
+    } catch(e){
+      setErro((e as Error).message);
+    }
+  }
+
+  async function ocultar(){
+    setErro("");
+    try{
+      await onOcultar(id);
     } catch(e){
       setErro((e as Error).message);
     }
@@ -81,6 +92,12 @@ export function ComentarioItem({ id, texto, spoiler, editavel, excluivel, onEdit
         )}
         {!editando && (
           <div className="comentario-botoes">
+            {admMode && (
+              <button type="button" className="botao-revelar botao-adm" onClick={ocultar}>
+                Ocultar
+              </button>
+            )}
+
             {editavel && !oculto &&(
               <button type="button" className="botao-revelar" onClick={() => setEditando(true)}>
                 Editar
