@@ -1,13 +1,14 @@
+"use client";
 import { useEffect, useRef, useState } from "react";
-import {removerParticipacao} from "../_services/participacoes"
+import {remover} from "../_services/participacoes"
 
 
 export function useRemoverParticipacao() {
-    const [processandoRemocao, setProcessando]= useState(false);
-    const [erroRemocao, setErro]= useState<string | null>(null);
+    const [processandoRemocaoParticipacao, setProcessando]= useState(false);
+    const [erroRemocaoParticipacao, setErro]= useState<string | null>(null);
     const removendo = useRef(false);
     
-    async function remover(id: string): Promise<boolean> {
+    async function removerParticipacao(id: string): Promise<boolean> {
         if(removendo.current) return false;
 
         removendo.current = true;
@@ -15,7 +16,7 @@ export function useRemoverParticipacao() {
         setErro(null);
         
         try{
-                await removerParticipacao(id);
+                await remover(id);
                 return true;
             }catch{
                 setErro("Não foi possível Remover a participação.");
@@ -26,5 +27,5 @@ export function useRemoverParticipacao() {
             }
     }
 
-    return {remover, processandoRemocao, erroRemocao};
+    return {removerParticipacao, processandoRemocaoParticipacao, erroRemocaoParticipacao};
 }

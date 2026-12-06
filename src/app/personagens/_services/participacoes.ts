@@ -46,9 +46,9 @@ async function editarParticipacao(id:string, dados: AtualizarParticipacaoApi) {
     return response.data;
 }
 
-async function removerParticipacao(id:string): Promise<void> {
+async function remover(id:string): Promise<void> {
     await api.delete(`/participacoes/${id}`);
 }
 
 
-export {listarParticipacoes, vincularParticipacao, editarParticipacao, removerParticipacao};
+export {listarParticipacoes, vincularParticipacao, editarParticipacao, remover};

@@ -1,32 +1,8 @@
 import { useEffect, useState } from "react";
 import {listarAcontecimentos} from "../_services/acontecimentos";
+import type {AcontecimentoApi, ListaAcontecimentosApi} from "../_services/acontecimentos";
 
-type AcontecimentoApi ={
-    id: string;
-    obraId: string;
-    titulo: string;
-    categoria: string;
-    posicao: number;
-    descricao: string | null;
-    contemSpoiler: boolean;
-};
-
-type ListaAcontecimentosApi ={
-    obra: {
-        id: string;
-        titulo: string;
-        slug: string;
-    };
-    itens: AcontecimentoApi[];
-    meta: {
-        pagina: number;
-        limite: number;
-        total: number;
-        totalPaginas: number;
-    };
-}
-
-export function useListaAcontecimentos(obraSlug: string, pagina: number){
+export function useListaAcontecimentos(obraSlug: string, pagina: number, versaoAcontecimentos: number){
     const [resultadoAcontecimento, setResultado]= useState<ListaAcontecimentosApi | null>(null);
     const [carregandoAcontecimento, setCarregando]= useState(false);
     const [erroAcontecimento, setErro]= useState<string | null>(null);
@@ -60,7 +36,7 @@ export function useListaAcontecimentos(obraSlug: string, pagina: number){
         return() =>{
             controlador.abort();
         };
-    }, [obraSlug, pagina]);
+    }, [obraSlug, pagina, versaoAcontecimentos]);
 
     return{resultadoAcontecimento, carregandoAcontecimento, erroAcontecimento};
 }
