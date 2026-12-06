@@ -24,6 +24,9 @@ export interface ListaUsuariosAdminResposta{
     totalPaginas: number;
 }
 
+export type AtualizarUsuarioAdminRequest =
+  Partial<Pick<UsuarioAdmin, "nome" | "email">>;
+
 export async function listarUsuariosAdmin(
     filtros: FiltrosUsuariosAdmin = {}
 ): Promise<ListaUsuariosAdminResposta>{
@@ -40,4 +43,21 @@ export async function alterarStatusUsuario(id: string,ativo: boolean): Promise<v
     `/admin/usuarios/${encodeURIComponent(id)}/status`,
     { ativo },
   );
+}
+
+export async function buscarUsuarioAdmin(id: string): Promise<UsuarioAdmin> {
+  const resposta = await api.get<UsuarioAdmin>(
+    `/admin/usuarios/${encodeURIComponent(id)}`,
+  );
+
+  return resposta.data;
+}
+
+export async function atualizarUsuarioAdmin(id: string, dados: AtualizarUsuarioAdminRequest): Promise<UsuarioAdmin> {
+  const resposta = await api.patch<UsuarioAdmin>(
+    `/admin/usuarios/${encodeURIComponent(id)}`,
+    dados,
+  );
+
+  return resposta.data;
 }

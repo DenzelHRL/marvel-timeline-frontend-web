@@ -3,6 +3,8 @@
 import { useEffect, useState, type SubmitEvent } from "react";
 import { DataTable, type Coluna } from "@/components/DataTable";
 import { useAuth } from "@/contexts/AuthContext";
+import Link from "next/link";
+
 
 import {
   listarUsuariosAdmin,
@@ -41,7 +43,7 @@ export default function GestaoUsuariosPage(){
     const {hasPermission} = useAuth();
     const podeConsultar = hasPermission("usuarios:consultar_todos");
     const podeAlterarStatus = hasPermission("usuarios:alterar_status");
-
+    const podeEditarUsuario = hasPermission("usuarios:editar");
 
     const [ nome, setNome] = useState("");
     const [ email, setEmail] = useState("");
@@ -195,7 +197,7 @@ export default function GestaoUsuariosPage(){
         {erro && <p role="alert">{erro}</p>}
 
         {erroAcao && <p role="alert">{erroAcao}</p>}
-        
+
         {!carregando && !erro && (
         <DataTable
             columns={colunas}
@@ -204,16 +206,26 @@ export default function GestaoUsuariosPage(){
             totalPaginas={totalPaginas}
             onMudarPagina={setPagina}
             renderAcoes={
-            podeAlterarStatus
-                ? (usuario) => (
-                    <button
-                    type="button"
-                    onClick={() => void handleAlterarStatus(usuario)}
-                    disabled={salvandoStatus}
-                    >
-                    {usuario.ativo ? "Desativar" : "Ativar"}
-                    </button>
-                )
+                podeEditarUsuario || podeAlterarStatus
+                    ? (usuario) => (
+                        <div>
+                        {podeEditarUsuario && (
+                            <Link href={`/gestao/usuarios/${usuario.id}`}>
+                            Editar
+                            </Link>
+                        )}
+
+                        {podeAlterarStatus && (
+                            <button
+                            type="button"
+                            onClick={() => void handleAlterarStatus(usuario)}
+                            disabled={salvandoStatus}
+                            >
+                            {usuario.ativo ? "Desativar" : "Ativar"}
+                            </button>
+                        )}
+                        </div>
+                    )
                 : undefined
             }
         />
