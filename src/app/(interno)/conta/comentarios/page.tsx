@@ -46,6 +46,8 @@ export default function MeusComentariosPage() {
 
     return (
         <section>
+            <a href="/conta">← Voltar</a>
+
             <h1 className="titulo-comentarios">Meus Comentários</h1>
 
             {erro && (

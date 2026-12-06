@@ -74,6 +74,7 @@ export default function ADMcomentPage() {
 
     return (
         <section>
+            <a href="/conta">← Voltar</a>
             <h1>Moderação de comentários</h1>
             <div>
                 <label>
