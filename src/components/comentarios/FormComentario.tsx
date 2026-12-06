@@ -67,7 +67,7 @@ export function FormComentario({onEnviar, textoI = "", spoilerI = false, enviarB
                             Cancelar
                         </button>
                     )}
-                    <button type="button" className="botao-revelar" onClick={enviar} disabled={enviando}>
+                    <button type="button" className="botao-revelar botao-principal" onClick={enviar} disabled={enviando}>
                         {enviando ? "Enviando..." : enviarB}
                     </button>
                 </div>

@@ -1,5 +1,6 @@
 "use client"
 
+import './pageComent.css';
 import SeloSpoiler from "./SeloSpoiler";
 import { useState } from "react";
 import {revelarTexto} from "../../services/comentarios";

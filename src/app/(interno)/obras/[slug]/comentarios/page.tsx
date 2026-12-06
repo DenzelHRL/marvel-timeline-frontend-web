@@ -1,6 +1,5 @@
 import { ComentarioItem } from "@/components/comentarios/ComentarioItem";
 import { PainelComentarios } from "@/components/comentarios/PainelComentarios";
-import './pageComent.css'
 import { buscarObra } from "@/services/comentarios";
 
 export default async function ComentariosPage({params}: {params: Promise<{ slug: string }>}) {
