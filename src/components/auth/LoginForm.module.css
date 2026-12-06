@@ -1,179 +1,260 @@
 .page {
   min-height: 100vh;
-  color: #f2f3f5;
-  background:
-    radial-gradient(ellipse at 50% 45%, #202938 0, transparent 48%),
-    #10151f;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1rem 2rem;
+  font-family: Arial, Helvetica, sans-serif;
+  color: var(--foreground);
+}
+
+.card {
+  width: 100%;
+  max-width: 26rem;
+  background-color: var(--card);
+  color: var(--card-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius, 0.625rem);
+  padding: 2rem 1.5rem;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+}
+
+@media (min-width: 40rem) {
+  .card {
+    padding: 2rem;
+  }
+}
+
+.logo {
+  width: 3rem;
+  height: 3rem;
+  margin: 0 auto 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background-color: var(--secondary);
+  border: 1px solid var(--primary);
+  color: var(--primary);
+  font-size: 1.25rem;
+}
+
+.brandInCard {
+  text-align: center;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--primary);
+  margin: 0 0 0.25rem;
+}
+
+.card h1 {
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--foreground);
+  margin: 0 0 0.5rem;
+}
+
+.subtitle {
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+  margin: 0 0 1.5rem;
+  line-height: 1.4;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.field label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.field input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.625rem 0.75rem;
+  font-size: 1rem;
+  font-family: inherit;
+  color: var(--foreground);
+  background-color: var(--background);
+  border: 1px solid var(--input);
+  border-radius: var(--radius, 0.625rem);
+  transition: border-color 0.15s ease;
+}
+
+.field input::placeholder {
+  color: var(--muted-foreground);
+  opacity: 0.7;
+}
+
+.field input:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+  border-color: var(--primary);
+}
+
+.field input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.passwordInput {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.passwordInput input {
+  padding-right: 5rem;
+}
+
+.showPassword {
+  position: absolute;
+  right: 0.5rem;
+  min-height: 32px;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  background: transparent;
+  border: none;
+  border-radius: 0.375rem;
+  cursor: pointer;
+}
+
+.showPassword:hover {
+  color: var(--foreground);
+  background-color: var(--accent);
+}
+
+.showPassword:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+.error {
+  margin: 0;
+  padding: 0.625rem 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--destructive);
+  background-color: var(--destructive-foreground);
+  border: 1px solid var(--destructive);
+  border-radius: var(--radius, 0.625rem);
+}
+
+.submit {
+  margin-top: 0.5rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.625rem 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  font-weight: 700;
+  font-family: inherit;
+  text-decoration: none;
+  color: var(--primary-foreground);
+  background-color: var(--primary);
+  border: none;
+  border-radius: var(--radius, 0.625rem);
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.submit:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.submit:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+.submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.footerLink {
+  margin: 1.5rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(120, 146, 133, 0.35);
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+.footerLink a {
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.footerLink a:hover {
+  text-decoration: underline;
+}
+
+.footerLink a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+  border-radius: 0.25rem;
 }
 
 .header {
-  min-height: 72px;
+  width: 100%;
+  max-width: 90rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 32px;
-  border-bottom: 1px solid #435064;
+  gap: 1rem;
+  padding: 1rem 0 2rem;
 }
 
 .brand {
-  color: #f2f3f5;
-  font-size: 1.6rem;
+  font-size: 1.125rem;
   font-weight: 700;
+  color: var(--foreground);
   text-decoration: none;
 }
 
 .navigation {
   display: flex;
   align-items: center;
-  gap: 28px;
+  gap: 1.5rem;
 }
 
 .navigation a {
-  color: #f2f3f5;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
   text-decoration: none;
+  padding: 0.5rem 0.25rem;
+  transition: color 0.15s ease;
 }
 
-.navigation a:hover,
+.navigation a:hover {
+  color: var(--foreground);
+}
+
 .navigation a:focus-visible {
-  color: #c5cb83;
-}
-
-.card {
-  width: min(100% - 32px, 436px);
-  margin: 48px auto;
-  padding: 28px 32px;
-  border: 1px solid #566477;
-  border-radius: 12px;
-  background: #202938;
-  box-shadow: 0 18px 55px rgb(0 0 0 / 28%);
-  text-align: center;
-}
-
-.logo {
-  color: #f2f3f5;
-  font-size: 2.2rem;
-}
-
-.brandInCard {
-  margin: 4px 0 12px;
-  font-size: 1.35rem;
-  font-weight: 700;
-}
-
-.card h1 {
-  margin: 0;
-  font-size: 1.35rem;
-}
-
-.subtitle {
-  margin: 8px 0 24px;
-  color: #d2d8e0;
-}
-
-.form {
-  display: grid;
-  gap: 16px;
-  text-align: left;
-}
-
-.field {
-  display: grid;
-  gap: 7px;
-}
-
-.field label {
-  font-weight: 600;
-}
-
-.field input {
-  width: 100%;
-  min-height: 46px;
-  padding: 10px 12px;
-  border: 1px solid #647184;
-  border-radius: 8px;
-  color: #f2f3f5;
-  background: #10151f;
-  font: inherit;
-}
-
-.field input:focus {
-  border-color: #c5cb83;
-  outline: 2px solid #c5cb83;
-  outline-offset: 1px;
-}
-
-.passwordInput {
-  position: relative;
-}
-
-.passwordInput input {
-  padding-right: 86px;
-}
-
-.showPassword {
-  position: absolute;
-  top: 50%;
-  right: 10px;
-  transform: translateY(-50%);
-  border: 0;
-  color: #c5cb83;
-  background: transparent;
-  cursor: pointer;
-}
-
-.error {
-  margin: 0;
-  color: #f0958d;
-}
-
-.submit {
-  min-height: 46px;
-  border: 0;
-  border-radius: 8px;
-  color: #10151f;
-  background: #c5cb83;
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.submit:hover {
-  background: #d3d99a;
-}
-
-.submit:disabled {
-  cursor: wait;
-  opacity: 0.7;
-}
-
-@media (max-width: 560px) {
-  .header {
-    padding: 0 16px;
-  }
-
-  .brand {
-    font-size: 1.2rem;
-  }
-
-  .navigation {
-    gap: 14px;
-  }
-
-  .card {
-    margin-top: 28px;
-    padding: 24px 20px;
-  }
-}
-
-.card {
-  width: min(calc(100% - 32px), 436px);
-  box-sizing: border-box;
-}
-
-.field input,
-.passwordInput,
-.submit {
-  width: 100%;
-  min-width: 0;
-  box-sizing: border-box;
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+  border-radius: 0.25rem;
 }

@@ -79,3 +79,20 @@
     justify-content: flex-start;
   }
 }
+
+
+.linkConta {
+    color: var(--foreground);
+    text-decoration: none;
+}
+
+.linkConta:hover {
+    color: var(--primary);
+    text-decoration: underline;
+}
+
+.linkConta:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+    border-radius: 2px;
+}
