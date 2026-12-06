@@ -126,3 +126,10 @@ export async function buscarNomes(ids: string[]) {
     }
     return nomes;
 }
+
+export async function meusComentarios(pagina: number){
+    const resposta = await api.get<RespostaComentarios>("usuarios/me/comentarios", {
+        params: { pagina, limite: 10}
+    });
+    return resposta.data;
+}

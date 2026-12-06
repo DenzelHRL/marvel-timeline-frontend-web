@@ -4,7 +4,6 @@ import {useEffect, useState} from "react"
 import { useAuth } from "@/contexts/AuthContext"
 import { DataTable, type Coluna } from "@/components/DataTable"
 import { admListaComents, admComentario, type RespostaComentarios, buscarNomes } from "@/services/comentarios"
-import '@/pageComent.css'
 
 type ComentL = {
     id: string;

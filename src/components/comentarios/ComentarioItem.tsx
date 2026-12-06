@@ -14,8 +14,8 @@ type ComentarioItemProps = {
   excluivel: boolean;
   onEditar: (id: string, texto: string, contemSpoiler: boolean) => Promise<void>;
   onExcluir: (id: string) => Promise<void>;
-  admMode: boolean;
-  onOcultar: (id: string) => Promise<void>;
+  admMode?: boolean;
+  onOcultar?: (id: string) => Promise<void>;
   autor: string;
 };
 
@@ -55,7 +55,7 @@ export function ComentarioItem({ id, texto, spoiler, editavel, excluivel, onEdit
   async function ocultar(){
     setErro("");
     try{
-      await onOcultar(id);
+      await onOcultar?.(id);
     } catch(e){
       setErro((e as Error).message);
     }
