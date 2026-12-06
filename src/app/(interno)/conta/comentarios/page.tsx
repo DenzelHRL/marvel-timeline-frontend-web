@@ -4,7 +4,6 @@ import{useEffect, useState} from "react"
 import { useAuth } from "@/contexts/AuthContext"
 import { ComentarioItem } from "@/components/comentarios/ComentarioItem"
 import { meusComentarios, type RespostaComentarios, excluirComentario, editarComentario } from "@/services/comentarios"
-import "../../obras/[slug]/comentarios/pageComent.css"
 
 export default function MeusComentariosPage() {
     const {hasPermission} = useAuth();
@@ -46,9 +45,8 @@ export default function MeusComentariosPage() {
 
     return (
         <section>
-            <a href="/conta">← Voltar</a>
-
             <h1 className="titulo-comentarios">Meus Comentários</h1>
+            <a href="/conta" className="nomeObraLink">← Voltar</a>
 
             {erro && (
                 <>

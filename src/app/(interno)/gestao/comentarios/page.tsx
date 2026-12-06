@@ -4,6 +4,7 @@ import {useEffect, useState} from "react"
 import { useAuth } from "@/contexts/AuthContext"
 import { DataTable, type Coluna } from "@/components/DataTable"
 import { admListaComents, admComentario, type RespostaComentarios, buscarNomes } from "@/services/comentarios"
+import "@/components/comentarios/pageComent.css"
 
 type ComentL = {
     id: string;
@@ -74,9 +75,9 @@ export default function ADMcomentPage() {
 
     return (
         <section>
-            <a href="/conta">← Voltar</a>
-            <h1>Moderação de comentários</h1>
-            <div>
+            <h1 className="titulo-comentarios">Moderação de comentários</h1>
+            <a href="/conta" className="nomeObraLink">← Voltar</a>
+            <div className="card-comentario filtro-comentarios">
                 <label>
                     Status:{" "}
                     <select value={status} onChange={(e) => {setStatus(e.target.value); setPagina(1)}}>
@@ -96,22 +97,22 @@ export default function ADMcomentPage() {
                 </label>
             </div>
 
-            {erro && <p role="alert">{erro}</p>}
-            {carregando && <p>Carregando...</p>}
+            {erro && <p className="comentario-erro" role="alert">{erro}</p>}
+            {carregando && <p className="comentario-texto">Carregando...</p>}
 
             {resposta && (
                 <DataTable columns={colunas} data={linhas} pagina={pagina} totalPaginas={resposta.meta.totalPaginas} onMudarPagina={setPagina}
                     renderAcoes={(linha) => {
                         if(linha.status === "PUBLICADO"){
                             return (
-                                <button type="button" onClick={() => alterar(linha.id, "OCULTO")}>
+                                <button type="button" className="botao-revelar" onClick={() => alterar(linha.id, "OCULTO")}>
                                     Ocultar
                                 </button>
                             )
                         }
                         if(linha.status === "OCULTO"){
                             return (
-                                <button type="button" onClick={() => alterar(linha.id, "PUBLICADO")}>
+                                <button type="button" className="botao-revelar" onClick={() => alterar(linha.id, "PUBLICADO")}>
                                     Publicar
                                 </button>
                             )
