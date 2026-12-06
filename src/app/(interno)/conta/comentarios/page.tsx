@@ -10,17 +10,20 @@ export default function MeusComentariosPage() {
     const {hasPermission} = useAuth();
     const [pagina, setPagina] = useState(1);
     const [resposta, setResposta] = useState<RespostaComentarios | null>(null);
-    const [erro, setErro] = useState(false)
+    const [erro, setErro] = useState("");
+    const [carregando, setCarregando] = useState(true);
 
     const totalPag = resposta?.meta.totalPaginas ?? 1;
 
     async function carregar() {
-        try{
+        setCarregando(true);
+        try {
             setResposta(await meusComentarios(pagina));
-            setErro(false);
-        } catch{
-            setErro(true);
+            setErro("");
+        } catch (e) {
+            setErro((e as Error).message);
         }
+        setCarregando(false);
     }
 
     useEffect(() => {
@@ -47,16 +50,16 @@ export default function MeusComentariosPage() {
 
             {erro && (
                 <>
-                    <p>Não foi possível carregar os comentários</p>
+                    <p role="alert">{erro}</p>
                     <button type="button" className="botao-revelar" onClick={carregar}>Tentar Novamente</button>
                 </>
             )}
 
-            {resposta === null && !erro && (
+            {carregando && (
                 <p>Carregando...</p>
             )}
 
-            {resposta?.dados.length === 0 && !erro && (
+            {resposta?.dados.length === 0 && !carregando && (
                 <p>Thanos te transformou em pó ou você já saiu de Guerra Infinita? Comente!<br /><span>Você ainda não comentou</span></p>
             )}
 

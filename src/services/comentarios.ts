@@ -30,6 +30,14 @@ type Pagina<T> = {
 
 export type RespostaComentarios = Pagina<ComentarioApi>;
 
+function erroApi(acao: string, e: unknown) {
+    const status = axios.isAxiosError(e) ? e.response?.status : undefined;
+    if (status === 403) return new Error(`${acao}: sem permissão (erro 403).`);
+    if (status === 404) return new Error(`${acao}: não encontrado (erro 404).`);
+    if (status) return new Error(`${acao} (erro ${status}).`);
+    return new Error(`${acao}: sem resposta do servidor.`);
+}
+
 export async function buscarObra(slug: string): Promise<ObraApi> {
     const p1 = process.env.MARVEL_API_URL ?? "http://localhost:3000";
     const resposta = await fetch(new URL(`/obras/${encodeURIComponent(slug)}`, p1), { cache: "no-store" });
@@ -53,63 +61,62 @@ export async function revelarTexto(id: string) {
 }
 
 export async function postComentario(obraId: string, texto: string, contemSpoiler: boolean) {
-    try {
-        const resposta = await api.post(
-            `/obras/${encodeURIComponent(obraId)}/comentarios`,
-            { texto, contemSpoiler },
-        );
-        return resposta.data;
-    } catch (e) {
-        if (axios.isAxiosError(e) && e.response?.status === 403) {
-            throw new Error("Você não tem permissão para comentar.");
-        }
-        throw new Error("Não foi possível publicar o comentário.");
-    }
+    const resposta = await api.post(
+        `/obras/${encodeURIComponent(obraId)}/comentarios`, 
+        { texto, contemSpoiler }
+    ).catch((e) => { 
+        throw erroApi("Não foi possível publicar o comentário", e)
+    });
+    return resposta.data;
 }
 
 export async function listarComentarios(slug: string, pagina: number, contemSpoiler: string, usuarioId: string) {
     const resposta = await api.get<RespostaComentarios>(
-        `/obras/${encodeURIComponent(slug)}/comentarios`,
+        `/obras/${encodeURIComponent(slug)}/comentarios`, 
         {
-            params: {
-                pagina,
-                limite: 10,
-                contemSpoiler: contemSpoiler || undefined,
-                usuarioId: usuarioId || undefined,
-            },
-        },
-    );
+            params: {pagina, limite: 10, contemSpoiler: contemSpoiler || undefined, usuarioId: usuarioId || undefined}
+        }
+    ).catch((e) => { 
+        throw erroApi("Não foi possível carregar os comentários", e)
+    });
     return resposta.data;
 }
 
 export async function editarComentario(id: string, texto: string, contemSpoiler: boolean) {
-    await api.patch(`/comentarios/${encodeURIComponent(id)}`, { texto, contemSpoiler })
-        .catch(() => {
-            throw new Error("Não foi possível editar o comentário.");
-        });
+    await api.patch(
+        `/comentarios/${encodeURIComponent(id)}`, 
+        { texto, contemSpoiler }
+    ).catch((e) => { 
+        throw erroApi("Não foi possível editar o comentário", e); 
+    });
 }
 
 export async function excluirComentario(id: string) {
-    await api.delete(`/comentarios/${encodeURIComponent(id)}`)
-        .catch(() => {
-            throw new Error("Não foi possível excluir o comentário.");
-        });
+    await api.delete(
+        `/comentarios/${encodeURIComponent(id)}`
+    ).catch((e) => { 
+        throw erroApi("Não foi possível excluir o comentário", e); 
+    });
 }
 
 export async function admComentario(id: string, status: "OCULTO" | "PUBLICADO") {
-    await api.patch(`/admin/comentarios/${encodeURIComponent(id)}/moderacao`, { status})
-        .catch(() => {
-            throw new Error("Não foi possível moderar o comentário.");
-        })
-
+    await api.patch(
+        `/admin/comentarios/${encodeURIComponent(id)}/moderacao`, 
+        { status}
+    ).catch((e) => { 
+        throw erroApi("Não foi possível moderar o comentário", e); 
+    });
 }
 
-export async function admListaComents(pagina: number, status:string, contemSpoiler: string){
-    const resposta = await api.get<RespostaComentarios>(`/admin/comentarios`, {
-        params: {
-            pagina, limite: 10, status: status || undefined, contemSpoiler: contemSpoiler || undefined
+export async function admListaComents(pagina: number, status: string, contemSpoiler: string) {
+    const resposta = await api.get<RespostaComentarios>(
+        "/admin/comentarios", 
+        {
+            params: { pagina, limite: 10, status: status || undefined, contemSpoiler: contemSpoiler || undefined }
         }
-    })
+    ).catch((e) => { 
+        throw erroApi("Não foi possível carregar a fila de moderação", e); 
+    });
     return resposta.data;
 }
 
@@ -127,9 +134,12 @@ export async function buscarNomes(ids: string[]) {
     return nomes;
 }
 
-export async function meusComentarios(pagina: number){
-    const resposta = await api.get<RespostaComentarios>("usuarios/me/comentarios", {
-        params: { pagina, limite: 10}
+export async function meusComentarios(pagina: number) {
+    const resposta = await api.get<RespostaComentarios>(
+        "/usuarios/me/comentarios", 
+        { params: { pagina, limite: 10 } }
+    ).catch((e) => { 
+        throw erroApi("Não foi possível carregar seus comentários", e); 
     });
     return resposta.data;
 }

@@ -22,12 +22,14 @@ export function PainelComentarios({ slug, tituloObra, obraId }: PainelComentario
     const [spoiler, setSpoiler] = useState("");
     const [meusComent, setMeusComent] = useState(false);
     const [resposta, setResposta] = useState<RespostaComentarios | null>(null);
-    const [erro, setErro] = useState(false);
+    const [erro, setErro] = useState("");
     const [nomes, setNomes] = useState<string[]>([]);
+    const [carregando, setCarregando] = useState(true);
 
     const totalPaginas = resposta?.meta.totalPaginas ?? 1;
 
     async function carregar() {
+        setCarregando(true);
         try {
             const usuarioId = meusComent && account ? account.id : "";
             const nova = await listarComentarios(slug, pagina, spoiler, usuarioId);
@@ -35,10 +37,11 @@ export function PainelComentarios({ slug, tituloObra, obraId }: PainelComentario
                 setNomes(await buscarNomes(nova.dados.map((c) => c.usuarioId)));
             }
             setResposta(nova);
-            setErro(false);
+            setErro("");
         } catch (e) {
-            setErro(true);
+            setErro((e as Error).message);
         }
+        setCarregando(false);
     }
 
     useEffect(() => {
@@ -120,18 +123,18 @@ export function PainelComentarios({ slug, tituloObra, obraId }: PainelComentario
 
                     {erro && (
                         <>
-                            <p className="comentario-texto">Não foi possível carregar os comentários.</p>
+                            <p className="comentario-texto" role="alert">{erro}</p>
                             <button type="button" className="botao-revelar" onClick={carregar}>
                                 Tentar de novo
                             </button>
                         </>
                     )}
 
-                    {resposta === null && !erro && (
+                    {carregando && (
                         <p className="comentario-texto">Carregando...</p>
                     )}
 
-                    {resposta?.dados.length === 0 && (
+                    {resposta?.dados.length === 0 && !carregando && (
                         <p className="comentario-texto">Nenhum comentário.</p>
                     )}
 

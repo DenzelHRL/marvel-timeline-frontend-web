@@ -14,6 +14,7 @@ export function FormComentario({onEnviar, textoI = "", spoilerI = false, enviarB
     const [texto, setTexto] = useState(textoI);
     const [contemSpoiler, setSpoiler] = useState(spoilerI);
     const [erro, setErro] = useState("");
+    const [enviando, setEnviando] = useState(false);
 
     async function enviar(){
         const limpo = texto.trim();
@@ -23,6 +24,7 @@ export function FormComentario({onEnviar, textoI = "", spoilerI = false, enviarB
         }
 
         setErro("");
+        setEnviando(true);
         try{
             await onEnviar(limpo, contemSpoiler);
             setTexto("");
@@ -30,6 +32,7 @@ export function FormComentario({onEnviar, textoI = "", spoilerI = false, enviarB
         } catch(e){
             setErro((e as Error).message || "Erro ao comentar");
         }
+        setEnviando(false);
     }
 
     return (
@@ -64,8 +67,8 @@ export function FormComentario({onEnviar, textoI = "", spoilerI = false, enviarB
                             Cancelar
                         </button>
                     )}
-                    <button type="button" className="botao-revelar" onClick={enviar}>
-                        {enviarB}
+                    <button type="button" className="botao-revelar" onClick={enviar} disabled={enviando}>
+                        {enviando ? "Enviando..." : enviarB}
                     </button>
                 </div>
             </div>

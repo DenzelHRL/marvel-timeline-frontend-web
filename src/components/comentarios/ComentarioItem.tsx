@@ -24,16 +24,19 @@ export function ComentarioItem({ id, texto, spoiler, editavel, excluivel, onEdit
   const [editando, setEditando] = useState(false);
   const [confirmando, setConfirmando] = useState(false);
   const [erro, setErro] = useState("");
+  const [carregando, setCarregando] = useState(false);
 
   const oculto = spoiler && revelado=== null;
 
-  async function revelar(){
-    const textoCerto = await revelarTexto(id).catch(() => null);
-    if(textoCerto === null)
-      alert("Erro ao revelar o spoiler");
-    else{
-      setRevelado(textoCerto);
+  async function revelar() {
+    setErro("");
+    setCarregando(true);
+    try {
+      setRevelado(await revelarTexto(id));
+    } catch (e) {
+      setErro((e as Error).message);
     }
+    setCarregando(false);
   }
 
   async function editar(textoAtt: string, spoilerAtt: boolean){
@@ -42,23 +45,27 @@ export function ComentarioItem({ id, texto, spoiler, editavel, excluivel, onEdit
     setEditando(false);
   }
 
-  async function excluir(){
+  async function excluir() {
     setConfirmando(false);
     setErro("");
-    try{
+    setCarregando(true);
+    try {
       await onExcluir(id);
-    } catch(e){
+    } catch (e) {
       setErro((e as Error).message);
     }
+    setCarregando(false);
   }
 
-  async function ocultar(){
+  async function ocultar() {
     setErro("");
-    try{
+    setCarregando(true);
+    try {
       await onOcultar?.(id);
-    } catch(e){
+    } catch (e) {
       setErro((e as Error).message);
     }
+    setCarregando(false);
   }
 
   return (
@@ -78,8 +85,8 @@ export function ComentarioItem({ id, texto, spoiler, editavel, excluivel, onEdit
         {!editando && oculto && (
             <>
                 <p className="comentario-spoiler">
-                    <button className="botao-revelar" onClick={revelar} type="button">
-                        REVELAR SPOILER
+                    <button className="botao-revelar" onClick={revelar} type="button" disabled={carregando}>
+                      {carregando ? "CARREGANDO..." : "REVELAR SPOILER"}
                     </button>
                 </p>
             </>
@@ -95,18 +102,18 @@ export function ComentarioItem({ id, texto, spoiler, editavel, excluivel, onEdit
         {!editando && (
           <div className="comentario-botoes">
             {admMode && (
-              <button type="button" className="botao-revelar botao-adm" onClick={ocultar}>
+              <button type="button" className="botao-revelar botao-adm" onClick={ocultar} disabled={carregando}>
                 Ocultar
               </button>
             )}
 
             {editavel && !oculto &&(
-              <button type="button" className="botao-revelar" onClick={() => setEditando(true)}>
+              <button type="button" className="botao-revelar" onClick={() => setEditando(true)} disabled={carregando}>
                 Editar
               </button>
             )}
             {excluivel && (
-              <button type="button" className="botao-revelar" onClick={() => setConfirmando(true)}>
+              <button type="button" className="botao-revelar" onClick={() => setConfirmando(true)} disabled={carregando}>
                 Excluir
               </button>
             )}

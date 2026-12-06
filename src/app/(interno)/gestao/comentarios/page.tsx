@@ -31,18 +31,21 @@ export default function ADMcomentPage() {
     const [resposta, setResposta] = useState<RespostaComentarios | null>(null);
     const [erro, setErro] = useState("");
     const [nomes, setNomes] = useState<string[]>([]);
+    const [carregando, setCarregando] = useState(false);
 
     async function carregar() {
+        setCarregando(true);
         try {
             const nova = await admListaComents(pagina, status, spoiler);
             if (hasPermission("usuarios:consultar_todos")) {
-                setNomes(await buscarNomes(nova.dados.map((c) => c.usuarioId)));
+                setNomes(await buscarNomes(nova.dados.map((c) => c.usuarioId)))
             }
-            setResposta(nova);
-            setErro("");
-        } catch {
-            setErro("Não foi possível carregar comentários");
+            setResposta(nova)
+            setErro("")
+        } catch (e) {
+            setErro((e as Error).message);
         }
+        setCarregando(false);
     }
 
     useEffect(() => {
@@ -93,7 +96,7 @@ export default function ADMcomentPage() {
             </div>
 
             {erro && <p role="alert">{erro}</p>}
-            {resposta === null && !erro && <p>Carregando...</p>}
+            {carregando && <p>Carregando...</p>}
 
             {resposta && (
                 <DataTable columns={colunas} data={linhas} pagina={pagina} totalPaginas={resposta.meta.totalPaginas} onMudarPagina={setPagina}
