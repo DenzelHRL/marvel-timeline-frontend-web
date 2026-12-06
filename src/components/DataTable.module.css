@@ -1,10 +1,9 @@
 .caixa {
-  background-color: #202938;
-  color: #f2f3f5;
-  border: 1px solid #323e52;
-  border-radius: 8px;
+  background-color: var(--card);
+  color: var(--card-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
   padding: 16px;
-  font-family: system-ui, sans-serif;
 }
 
 .tabela {
@@ -16,11 +15,11 @@
 .tabela td {
   text-align: left;
   padding: 10px 12px;
-  border-bottom: 1px solid #323e52;
+  border-bottom: 1px solid var(--border);
 }
 
 .tabela th {
-  color: #c5cb83;
+  color: var(--primary);
   font-size: 14px;
 }
 
@@ -39,10 +38,10 @@
 
 .botao {
   padding: 6px 12px;
-  border-radius: 6px;
-  border: 1px solid #c5cb83;
+  border-radius: var(--radius);
+  border: 1px solid var(--primary);
   background-color: transparent;
-  color: #c5cb83;
+  color: var(--primary);
   cursor: pointer;
 }
 

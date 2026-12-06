@@ -53,6 +53,13 @@ export interface RegisterResponse {
     criadoEm: string;
 }
 
+//Att conta
+export interface UpdateAccountRequest {
+    nome?: string;
+    email?: string;
+    
+}
+
 export const authService = {
 
     //Login
@@ -105,6 +112,12 @@ export const authService = {
             dados
         );
 
+        return response.data;
+    },
+
+    //Att conta
+    async updateAccount(dados: UpdateAccountRequest): Promise<Account>{
+        const response = await api.patch<Account>("/usuarios/me", dados);
         return response.data;
     }
 };

@@ -1,5 +1,6 @@
 "use client";
 
+import axios from "axios";
 import { useEffect, useState, type FormEvent } from "react";
 import styles from "./FormModalObra.module.css";
 
@@ -10,21 +11,37 @@ export type ObraFormDados = {
   tipo: "FILME" | "TEMPORADA";
   anoLancamento: number;
   resumoSemSpoiler: string;
+  resumoComSpoiler?: string | null;
   imagemUrl: string;
-  serieId?: string;
-  numeroTemporada?: number;
+  serieId?: string | null;
+  numeroTemporada?: number | null;
 };
 
 type FormModalObraProps = {
   aberto: boolean;
   obraInicial?: ObraFormDados | null;
-  onSalvar: (dados: ObraFormDados) => void;
+  series?: { id: string; titulo: string }[];
+  onSalvar: (dados: ObraFormDados) => Promise<void> | void;
   onFechar: () => void;
 };
+
+function lerMensagemErro(err: unknown) {
+  if (axios.isAxiosError(err)) {
+    const msg = err.response?.data?.message;
+    if (Array.isArray(msg)) {
+      return msg.join(", ");
+    }
+    if (typeof msg === "string" && msg) {
+      return msg;
+    }
+  }
+  return "Nao foi possivel salvar a obra.";
+}
 
 export function FormModalObra({
   aberto,
   obraInicial,
+  series,
   onSalvar,
   onFechar,
 }: FormModalObraProps) {
@@ -33,21 +50,25 @@ export function FormModalObra({
   const [tipo, setTipo] = useState<"FILME" | "TEMPORADA">("FILME");
   const [ano, setAno] = useState("");
   const [resumo, setResumo] = useState("");
+  const [resumoSpoiler, setResumoSpoiler] = useState("");
   const [imagemUrl, setImagemUrl] = useState("");
   const [serieId, setSerieId] = useState("");
   const [numeroTemporada, setNumeroTemporada] = useState("");
   const [erro, setErro] = useState("");
+  const [salvando, setSalvando] = useState(false);
 
   useEffect(() => {
     if (!aberto) return;
 
     setErro("");
+    setSalvando(false);
     if (obraInicial) {
       setTitulo(obraInicial.titulo);
       setSlug(obraInicial.slug);
       setTipo(obraInicial.tipo);
       setAno(String(obraInicial.anoLancamento));
       setResumo(obraInicial.resumoSemSpoiler);
+      setResumoSpoiler(obraInicial.resumoComSpoiler || "");
       setImagemUrl(obraInicial.imagemUrl || "");
       setSerieId(obraInicial.serieId || "");
       setNumeroTemporada(
@@ -59,6 +80,7 @@ export function FormModalObra({
       setTipo("FILME");
       setAno("");
       setResumo("");
+      setResumoSpoiler("");
       setImagemUrl("");
       setSerieId("");
       setNumeroTemporada("");
@@ -69,8 +91,9 @@ export function FormModalObra({
     return null;
   }
 
-  function enviar(e: FormEvent) {
+  async function enviar(e: FormEvent) {
     e.preventDefault();
+    setErro("");
 
     if (!titulo.trim()) {
       setErro("Informe o titulo da obra.");
@@ -82,7 +105,7 @@ export function FormModalObra({
     }
 
     const anoNumero = Number(ano);
-    if (!ano || Number.isNaN(anoNumero) || anoNumero < 1900) {
+    if (!ano || Number.isNaN(anoNumero) || anoNumero < 1900 || anoNumero > 2100) {
       setErro("Informe um ano de lancamento valido.");
       return;
     }
@@ -92,9 +115,11 @@ export function FormModalObra({
       return;
     }
 
+    let payload: ObraFormDados;
+
     if (tipo === "TEMPORADA") {
       if (!serieId.trim()) {
-        setErro("Informe a serie para a temporada.");
+        setErro("Informe o ID da serie para a temporada.");
         return;
       }
       const numTemp = Number(numeroTemporada);
@@ -103,29 +128,39 @@ export function FormModalObra({
         return;
       }
 
-      onSalvar({
+      payload = {
         id: obraInicial?.id,
         titulo: titulo.trim(),
         slug: slug.trim(),
         tipo,
         anoLancamento: anoNumero,
         resumoSemSpoiler: resumo.trim(),
+        resumoComSpoiler: resumoSpoiler.trim() || null,
         imagemUrl: imagemUrl.trim(),
         serieId: serieId.trim(),
         numeroTemporada: numTemp,
-      });
-      return;
+      };
+    } else {
+      payload = {
+        id: obraInicial?.id,
+        titulo: titulo.trim(),
+        slug: slug.trim(),
+        tipo,
+        anoLancamento: anoNumero,
+        resumoSemSpoiler: resumo.trim(),
+        resumoComSpoiler: resumoSpoiler.trim() || null,
+        imagemUrl: imagemUrl.trim(),
+      };
     }
 
-    onSalvar({
-      id: obraInicial?.id,
-      titulo: titulo.trim(),
-      slug: slug.trim(),
-      tipo,
-      anoLancamento: anoNumero,
-      resumoSemSpoiler: resumo.trim(),
-      imagemUrl: imagemUrl.trim(),
-    });
+    setSalvando(true);
+    try {
+      await onSalvar(payload);
+    } catch (err) {
+      setErro(lerMensagemErro(err));
+    } finally {
+      setSalvando(false);
+    }
   }
 
   return (
@@ -179,12 +214,26 @@ export function FormModalObra({
           {tipo === "TEMPORADA" && (
             <>
               <label className={styles.campo}>
-                Serie (ID)
-                <input
-                  type="text"
-                  value={serieId}
-                  onChange={(e) => setSerieId(e.target.value)}
-                />
+                Serie
+                {series && series.length > 0 ? (
+                  <select
+                    value={serieId}
+                    onChange={(e) => setSerieId(e.target.value)}
+                  >
+                    <option value="">Selecione...</option>
+                    {series.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.titulo}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <input
+                    type="text"
+                    value={serieId}
+                    onChange={(e) => setSerieId(e.target.value)}
+                  />
+                )}
               </label>
 
               <label className={styles.campo}>
@@ -216,6 +265,15 @@ export function FormModalObra({
             />
           </label>
 
+          <label className={styles.campo}>
+            Resumo com spoiler (opcional)
+            <textarea
+              rows={3}
+              value={resumoSpoiler}
+              onChange={(e) => setResumoSpoiler(e.target.value)}
+            />
+          </label>
+
           {erro && (
             <p className={styles.erro} role="alert">
               {erro}
@@ -226,12 +284,13 @@ export function FormModalObra({
             <button
               type="button"
               className={styles.cancelar}
+              disabled={salvando}
               onClick={onFechar}
             >
               Cancelar
             </button>
-            <button type="submit" className={styles.salvar}>
-              Salvar
+            <button type="submit" className={styles.salvar} disabled={salvando}>
+              {salvando ? "Salvando..." : "Salvar"}
             </button>
           </div>
         </form>
