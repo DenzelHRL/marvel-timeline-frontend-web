@@ -1,9 +1,13 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { authService, type Account } from "@/services/auth.service";
 import { session_expired_event } from "@/lib/api/client";
 import { getToken, removeToken, setToken } from "@/lib/auth";
+import { 
+    authService, 
+    type Account,
+    type UpdateAccountRequest,
+} from "@/services/auth.service";
 
 interface AuthContextData {
     account: Account | null;
@@ -13,6 +17,7 @@ interface AuthContextData {
     login(email: string, senha: string): Promise<void>;
     logout(): void;
     hasPermission(codigo:string): boolean;
+    updateAccount(dados: UpdateAccountRequest): Promise<Account>;
 }
 
 const AuthContext = createContext<AuthContextData | undefined>(undefined);
@@ -94,6 +99,15 @@ export function AuthProvider({children}: {children: ReactNode}) {
         [permissions],
     );
 
+    const updateAccount = useCallback(
+        async (dados: UpdateAccountRequest): Promise<Account> => {
+            const contaAtualizada = await authService.updateAccount(dados);
+            setAccount(contaAtualizada);
+            return contaAtualizada;
+        },
+        [],
+    );
+    
     const value = useMemo(
         () => ({
             account, 
@@ -102,10 +116,12 @@ export function AuthProvider({children}: {children: ReactNode}) {
             isAuthenticated: account !== null,
             login, 
             logout,
-            hasPermission
+            hasPermission,
+            updateAccount
         }),
-        [account, permissions, isLoading,login, logout, hasPermission],
+        [account, permissions, isLoading,login, logout, hasPermission, updateAccount],
     );
+
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
