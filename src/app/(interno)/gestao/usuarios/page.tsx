@@ -3,8 +3,10 @@
 import { useEffect, useState, type SubmitEvent } from "react";
 import { DataTable, type Coluna } from "@/components/DataTable";
 import { useAuth } from "@/contexts/AuthContext";
+
 import {
   listarUsuariosAdmin,
+  alterarStatusUsuario,
   type UsuarioAdmin,
 } from "@/services/usuarios-admin";
 
@@ -15,6 +17,7 @@ type LinhaUsuario = {
     email: string;
     situacao: string;
     criadoEm: string;
+    ativo: boolean;
 }
 
 const colunas: Coluna<LinhaUsuario>[] = [
@@ -37,6 +40,8 @@ function formatarData(dataIso: string): string {
 export default function GestaoUsuariosPage(){
     const {hasPermission} = useAuth();
     const podeConsultar = hasPermission("usuarios:consultar_todos");
+    const podeAlterarStatus = hasPermission("usuarios:alterar_status");
+
 
     const [ nome, setNome] = useState("");
     const [ email, setEmail] = useState("");
@@ -51,6 +56,9 @@ export default function GestaoUsuariosPage(){
     const [ total, setTotal] = useState(0);
     const [ carregando, setCarregando] = useState(true);
     const [ erro, setErro] = useState("");
+
+    const [salvandoStatus, setSalvandoStatus] = useState(false);
+    const [erroAcao, setErroAcao] = useState("");
 
     useEffect(() => {
         let cancelado = false;
@@ -110,6 +118,28 @@ export default function GestaoUsuariosPage(){
         setFiltrosAplicados({ nome: "", email: "" });
     }
 
+    async function handleAlterarStatus(usuario: LinhaUsuario) {
+        const novoStatus = !usuario.ativo;
+        setErroAcao("");
+        setSalvandoStatus(true);
+
+        try {
+            await alterarStatusUsuario(usuario.id, novoStatus);
+
+            setUsuarios((atuais) =>
+            atuais.map((item) =>
+                item.id === usuario.id ? { ...item, ativo: novoStatus } : item,
+            ),
+            );
+        } catch {
+            setErroAcao(
+            `Não foi possível ${novoStatus ? "ativar" : "desativar"} ${usuario.nome}.`,
+            );
+        } finally {
+            setSalvandoStatus(false);
+        }
+    }
+
     if (!podeConsultar) {
         return (
         <main>
@@ -125,6 +155,7 @@ export default function GestaoUsuariosPage(){
         email: usuario.email,
         situacao: usuario.ativo ? "Ativa" : "Inativa",
         criadoEm: formatarData(usuario.criadoEm),
+        ativo: usuario.ativo
     }));
 
     return (
@@ -163,14 +194,29 @@ export default function GestaoUsuariosPage(){
         {carregando && <p aria-live="polite">Carregando usuários...</p>}
         {erro && <p role="alert">{erro}</p>}
 
+        {erroAcao && <p role="alert">{erroAcao}</p>}
+        
         {!carregando && !erro && (
-            <DataTable
+        <DataTable
             columns={colunas}
             data={linhas}
             pagina={pagina}
             totalPaginas={totalPaginas}
             onMudarPagina={setPagina}
-            />
+            renderAcoes={
+            podeAlterarStatus
+                ? (usuario) => (
+                    <button
+                    type="button"
+                    onClick={() => void handleAlterarStatus(usuario)}
+                    disabled={salvandoStatus}
+                    >
+                    {usuario.ativo ? "Desativar" : "Ativar"}
+                    </button>
+                )
+                : undefined
+            }
+        />
         )}
         </main>
     );

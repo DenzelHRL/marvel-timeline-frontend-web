@@ -34,3 +34,10 @@ export async function listarUsuariosAdmin(
 
     return resposta.data;
 }
+
+export async function alterarStatusUsuario(id: string,ativo: boolean): Promise<void> {
+  await api.patch(
+    `/admin/usuarios/${encodeURIComponent(id)}/status`,
+    { ativo },
+  );
+}
