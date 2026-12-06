@@ -1,5 +1,6 @@
 "use client";
 
+import { obterCartaz } from "@/data/cartazes";
 import { useState } from "react";
 import type { EtapaMapa } from "../../services/trilhas";
 import { MarcadorObra } from "./MarcadorObra";
@@ -17,7 +18,7 @@ export function MapaMultiverso({ etapas, obrasConcluidas, }: { etapas: EtapaMapa
         <MarcadorObra
           key={etapa.id}
           titulo={etapa.titulo}
-          imagemUrl={etapa.imagemUrl}
+          imagemUrl={obterCartaz(etapa.obraSlug, etapa.imagemUrl)}
           posicao={etapa.posicao}
           selecionado={etapa.id === idSelecionado}
           onSelecionar={() => setIdSelecionado(etapa.id)}
