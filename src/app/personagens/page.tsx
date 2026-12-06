@@ -17,6 +17,9 @@ import { useCriacaoEdicao } from "./_hooks/useCriacaoEdicao";
 import { useVincularEditar } from "./_hooks/useVincularEditar";
 import { useRemoverParticipacao } from "./_hooks/useRemoverParticipacao";
 import "./_components/botoes-painel.css";
+import { useCriarEditarAcontecimento } from "./_hooks/useAcontecimentoCriacaoEdicao";
+import { useRemoverAcontecimento } from "./_hooks/useRemoverAcontecimento";
+import FormAcontecimento from "./_components/FormAcontecimento";
 
 
 type FiltroVinculo = "todos" | "vinculado" | "sem-vinculo";
@@ -75,6 +78,9 @@ export default function PaginaPersonagens() {
   const podeCriarPersonagem = ehAdmin && hasPermission("personagens:criar");
   const podeEditarPersonagem = ehAdmin && hasPermission("personagens:editar");
   const podeEditarParticipacao = ehAdmin && hasPermission("participacoes:editar");
+  const podeCriarAcontecimento = ehAdmin && hasPermission("acontecimentos:criar");
+  const podeEditarAcontecimento = ehAdmin && hasPermission("acontecimentos:editar");
+  
 
   const [nome, setNome]= useState("");
   const [pagina, setPag] = useState(1);
@@ -90,18 +96,31 @@ export default function PaginaPersonagens() {
 
   const [versaoPersonagens, setVersaoPersonagens] = useState(0);
   const [versaoParticipacoes, setVersaoParticipacoes] = useState(0);
+
+  const [pgAcontecimentos, setPgAcontecimentos] = useState(1);
+  const [versaoAcontecimentos, setVersaoAcontecimentos] = useState(0);
     
   const {resultadoElenco, carregandoElenco, erroElenco} = useElencoAcontecimento(acontecimentoId, paginaElenco)
+  
   const {resultadoPersonagem, carregandoPersonagem, erroPersonagem} = usePersonagens(nome, pagina, versaoPersonagens);
-  const {resultadoAcontecimento, carregandoAcontecimento, erroAcontecimento} = useListaAcontecimentos(obraSlug, pagina);
+  
+  const {resultadoAcontecimento, carregandoAcontecimento, erroAcontecimento} = useListaAcontecimentos(obraSlug, pgAcontecimentos, versaoAcontecimentos);
+  
   const {resultadoParticipacao, carregandoParticipacao, erroParticipacao} = useParticipacoes(obraSlug, pgPart, versaoParticipacoes);
+  
   const {personagensCatalogo, carregandoCatalogo, erroCatalogo} = useCatalogoPersonagens();
-  const { remover, processandoRemocao, erroRemocao } = useRemoverParticipacao();
+  
+  const { removerParticipacao, processandoRemocaoParticipacao, erroRemocaoParticipacao } = useRemoverParticipacao();
+  
+  const { removerAcontecimento, processandoRemocaoAcontecimento, erroRemocaoAcontecimento } = useRemoverAcontecimento();
+  
   
   function alterarObra(novoSlug: string){
     setObraSlug(novoSlug);
     setPgPart(1);
     setPersonagemSelecionadoId(null);
+    setPgAcontecimentos(1);
+    abrirAcontecimento(null);
 
     if(!novoSlug) {
       setVinculo("todos");
@@ -150,8 +169,15 @@ export default function PaginaPersonagens() {
     setVersaoParticipacoes((v) => v+1)
   })
 
+  const edicaoAcontecimento = useCriarEditarAcontecimento (() =>{
+    setVersaoAcontecimentos((v) => v+1)
+  })
+
   const obraLista = resultadoParticipacao?.obra;
   const obraId = obraLista?.slug === obraSlug ? obraLista.id : undefined;
+
+  const obraAcontecimentos = resultadoAcontecimento?.obra;
+  const obraIdAcontecimento = obraAcontecimentos?.slug === obraSlug ? obraAcontecimentos?.id : undefined;
 
   function editarPersonagemPorId(id: string){
     const personagem = resultadoPersonagem?.itens.find((i) => i.id === id);
@@ -170,7 +196,7 @@ export default function PaginaPersonagens() {
   }
 
   async function removerParticipacaoPorId(id: string) {
-    const removida = await remover(id);
+    const removida = await removerParticipacao(id);
 
     if(removida){
       setVersaoParticipacoes((v) => v+1);
@@ -178,6 +204,23 @@ export default function PaginaPersonagens() {
     return removida;
   }
 
+  function editarAcontecimentoPorId(id: string){
+    const acontecimento = resultadoAcontecimento?.itens.find((i) => i.id === id);
+
+    if(acontecimento && acontecimento.obraId === obraIdAcontecimento){
+      edicaoAcontecimento.abrirEdicao(acontecimento);
+    }
+  }
+
+  async function removerAcontecimentoPorId(id: string) {
+    const removida = await removerAcontecimento(id);
+
+    if(removida){
+      setVersaoAcontecimentos((v) => v+1);
+      if(acontecimentoId === id) abrirAcontecimento(null);
+    }
+    return removida;
+  }
 
   const partPainel = mapearParticipacoes(resultadoParticipacao?.itens ?? [], personagensCatalogo);
 
@@ -205,6 +248,8 @@ export default function PaginaPersonagens() {
   const slugExibir = personagemParticipa ? obraSlug : primeiraObraPersonagem || obraSlug;
 
   const obraSelecionada = slugExibir ? DADOS_DAS_OBRAS[slugExibir as keyof typeof DADOS_DAS_OBRAS] : null;
+
+  const podeAbrirFormAcontecimento = edicaoAcontecimento.acontecimentoEmEdicao ? podeEditarAcontecimento : podeCriarAcontecimento;
   
   return (
     <>
@@ -253,8 +298,8 @@ export default function PaginaPersonagens() {
               aoVincular={podeEditarParticipacao && obraId ? edicaoParticipacao.abrirCriacao : undefined}
               aoEditar={podeEditarParticipacao && obraId ? editarParticipacaoPorId : undefined}
               aoRemover={podeEditarParticipacao && obraId ? removerParticipacaoPorId : undefined}
-              removendo={processandoRemocao}
-              erroRemocao={erroRemocao}
+              removendo={processandoRemocaoParticipacao}
+              erroRemocao={erroRemocaoParticipacao}
             />
             {podeEditarParticipacao && obraId && obraLista && edicaoParticipacao.formAberto && (
               <FormParticipacao key={edicaoParticipacao.participacaoEmEdicao?.id ?? obraId} aberto={edicaoParticipacao.formAberto}
@@ -271,7 +316,24 @@ export default function PaginaPersonagens() {
                 <>
                   <PainelAcontecimentos acontecimentos={acontecimentosPainel} acontecimentoAbertoId={acontecimentoId} aoAbrirAcontecimento={abrirAcontecimento}
                     resultadoElenco={resultadoElenco} carregandoElenco={carregandoElenco} erroElenco={erroElenco}
-                    pagina={1} totalPag={1} voltarPag={() => {}} avancarPag={() => {}} />
+                    pagina={pgAcontecimentos} totalPag={resultadoAcontecimento.meta.totalPaginas} 
+                    voltarPag={() => {
+                      setPgAcontecimentos((atual) => atual - 1);
+                    }}
+                    avancarPag={() => {
+                      setPgAcontecimentos((atual) => atual + 1);
+                    }}
+                    aoVincular={podeCriarAcontecimento && obraIdAcontecimento ? edicaoAcontecimento.abrirCriacao : undefined}
+                    aoEditar={podeEditarAcontecimento && obraIdAcontecimento ? editarAcontecimentoPorId : undefined}
+                    aoRemover={podeEditarAcontecimento && obraIdAcontecimento ? removerAcontecimentoPorId : undefined}
+                    removendo={processandoRemocaoAcontecimento}
+                    erroRemocao={erroRemocaoAcontecimento}
+                  />
+                  {podeAbrirFormAcontecimento && obraIdAcontecimento && edicaoAcontecimento.formAberto && (
+                    <FormAcontecimento key={edicaoAcontecimento.acontecimentoEmEdicao?.id ?? obraIdAcontecimento} aberto={edicaoAcontecimento.formAberto}
+                      obraId={obraIdAcontecimento} acontecimento={edicaoAcontecimento.acontecimentoEmEdicao} alterarAbertura={edicaoAcontecimento.alterarAbertura} salvar={edicaoAcontecimento.salvarAcontecimento}
+                    />
+                  )}
                 </>
               )}
             </div>

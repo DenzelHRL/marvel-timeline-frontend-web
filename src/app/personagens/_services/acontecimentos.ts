@@ -1,7 +1,7 @@
 import {api} from "#lib/api/client";
 import {ListaPersonagensApi} from "../types"
 
-type AcontecimentoApi ={
+export type AcontecimentoApi ={
     id: string;
     obraId: string;
     titulo: string;
@@ -11,7 +11,7 @@ type AcontecimentoApi ={
     contemSpoiler: boolean;
 };
 
-type ListaAcontecimentosApi ={
+export type ListaAcontecimentosApi ={
     obra: {
         id: string;
         titulo: string;
@@ -25,6 +25,23 @@ type ListaAcontecimentosApi ={
         totalPaginas: number;
     };
 }
+
+export type CriarAcontecimentoApi ={
+    obraId: string;
+    titulo: string;
+    categoria: string;
+    posicao: number;
+    descricao: string;
+    spoiler: boolean;
+};
+
+export type AtualizarAcontecimentoApi ={
+    titulo?: string;
+    categoria?: string;
+    posicao?: number;
+    descricao?: string;
+    spoiler?: boolean;
+};
 
 async function listarAcontecimentos(obraSlug: string, pagina: number, limite: number, signal: AbortSignal): Promise<ListaAcontecimentosApi>{
     
@@ -51,4 +68,25 @@ async function elencoAcontecimento(acontecimentoId: string, pagina: number, limi
     return response.data;
 }
 
-export {listarAcontecimentos, elencoAcontecimento}
+async function criarAcontecimento(dados: CriarAcontecimentoApi) {
+    const response = await api.post<AcontecimentoApi>(`/obras/${dados.obraId}/acontecimentos`, {
+        titulo: dados.titulo,
+        categoria: dados.categoria,
+        posicao: dados.posicao,
+        descricao: dados.descricao,
+        spoiler: dados.spoiler,
+    });
+    return response.data;
+}
+
+async function editarAcontecimento(id:string, dados: AtualizarAcontecimentoApi) {
+    const response = await api.patch<AcontecimentoApi>(`/acontecimentos/${id}`, dados) ;
+    return response.data;
+}
+
+async function remover(id:string): Promise<void> {
+    await api.delete(`/acontecimentos/${id}`);
+}
+
+
+export {listarAcontecimentos, elencoAcontecimento, criarAcontecimento, editarAcontecimento, remover};

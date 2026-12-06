@@ -2,6 +2,7 @@ import { Card, CardContent, CardDescription, CardTitle } from "#components/ui/ca
 import { useState } from "react";
 import BotaoPaginacao from "./BotaoPaginacao";
 import {ListaPersonagensApi} from "../types"
+import { DialogContent, DialogHeader, Dialog, DialogTitle, DialogDescription, DialogFooter } from "#components/ui/dialog";
 
 type AcontecimentoPainel = {
     id: string;
@@ -23,10 +24,20 @@ type PainelAcontecimentosProps = {
     totalPag: number;
     voltarPag: () => void;
     avancarPag: () => void;
+    aoEditar?: (id: string) => void;
+    aoVincular?: () => void;
+    aoRemover?: (id: string) => Promise<boolean>;
+    removendo?: boolean;
+    erroRemocao?: string | null;
 }
 
-function PainelAcontecimentos({acontecimentos, acontecimentoAbertoId, aoAbrirAcontecimento, resultadoElenco, carregandoElenco, erroElenco, pagina, totalPag, voltarPag, avancarPag}: PainelAcontecimentosProps){
+function PainelAcontecimentos({acontecimentos, acontecimentoAbertoId, 
+    aoAbrirAcontecimento, resultadoElenco, carregandoElenco, erroElenco, pagina, totalPag, 
+    voltarPag, avancarPag, aoEditar, aoVincular, aoRemover, removendo, erroRemocao}: PainelAcontecimentosProps){
     
+    const [acontecimentoSelecionada, setAcontecimentoSelecionada] = useState<AcontecimentoPainel | null>(null);
+    const podeAbrirAcoes = Boolean(aoEditar || aoRemover);
+
     function listarElenco(){
         return(
             <>
@@ -59,7 +70,15 @@ function PainelAcontecimentos({acontecimentos, acontecimentoAbertoId, aoAbrirAco
                                 aoAbrirAcontecimento(null);
                             }
                         }}>
-                        <summary className="acontecimento-titulo">{a.titulo}</summary>
+                        <summary className="acontecimento-titulo">
+                            {podeAbrirAcoes ? (
+                                <button type="button" className="botao-painel botao-painel--compacto" aria-haspopup="dialog" onClick={() => {setAcontecimentoSelecionada(a);}}>
+                                    {a.titulo}
+                                </button>
+                            ) : (
+                                <strong>{a.titulo}</strong>
+                            )}
+                        </summary>
 
                         <CardContent className="acontecimento-conteudo"> 
                             <p><strong>Categoria: </strong>{a.categoria}</p>
@@ -88,13 +107,78 @@ function PainelAcontecimentos({acontecimentos, acontecimentoAbertoId, aoAbrirAco
         );
     }
 
+    function popUp(){
+        return(
+            <Dialog open={acontecimentoSelecionada !== null && podeAbrirAcoes} onOpenChange={(aberto) => {if (!aberto) setAcontecimentoSelecionada(null);}}>
+                {
+                    acontecimentoSelecionada  && (
+                        <DialogContent>
+                            <DialogHeader>
+                                
+                                <DialogTitle>
+                                    {acontecimentoSelecionada.titulo}
+                                </DialogTitle>
+                                
+                                <DialogDescription>
+                                    {acontecimentoSelecionada.descricao}
+                                </DialogDescription>
+                            
+                            </DialogHeader>
+
+                            <DialogFooter>
+                                { aoEditar &&(
+                                    <button type="button" disabled={removendo} onClick={() => {const id = acontecimentoSelecionada.id; setAcontecimentoSelecionada(null); aoEditar(id);}}>
+                                        Editar acontecimento
+                                    </button>
+                                )}
+
+                                {aoRemover &&(
+                                    <button type="button" disabled={removendo} onClick={async () => {
+                                            const removida = await aoRemover(acontecimentoSelecionada.id);
+                                            if(removida){
+                                                setAcontecimentoSelecionada(null);
+                                            }
+                                        }}
+                                    >
+                                        {removendo ? "Removendo…" : "Remover"}
+                                    </button>
+                                )}
+                                {erroRemocao && <p role="alert">{erroRemocao}</p>}
+                            </DialogFooter>
+                        </DialogContent>
+                    )
+                }
+            </Dialog>
+
+        );
+    }
+
     return(
         <section className="painel-acontecimentos">
             <h2>Acontecimentos</h2>
-            <div className="personagens-container">
+            {/* <div className="personagens-container">
                 <BotaoPaginacao pagina={pagina} totalPag={totalPag} voltarPag={voltarPag} avancarPag={avancarPag}/>
+            </div> */}
+            <div className="obra-acontecimentos">
+                {carregandoElenco && ( <p>Carregando elenco...</p>)}
+
+                {erroElenco && ( <p role="alert">{erroElenco}</p>)}
+
+                {!carregandoElenco && !erroElenco && acontecimentos.length === 0 && (
+                    <p>Nenhum acontecimento encontrado.</p>
+                )}
+                {!carregandoElenco && !erroElenco && acontecimentos.length > 0 && (
+                    <>
+                        <ul>{listarAcontecimentos()}</ul>
+                    </>
+                )}
+                {aoVincular && (
+                    <button type="button" className="botao-painel botao-painel--compacto" onClick={aoVincular}>
+                        Adicionar Acontecimento
+                    </button>
+                )}
             </div>
-            <ul>{listarAcontecimentos()}</ul>
+            {popUp()}
         </section>
     );
 }
