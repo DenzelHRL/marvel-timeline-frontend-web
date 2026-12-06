@@ -5,6 +5,7 @@ import axios from "axios";
 import { useAuth } from "@/contexts/AuthContext";
 import type { UpdateAccountRequest } from "@/services/auth.service";
 import { listarObras, Obra } from "@/services/obras";
+import Link from "next/link";
 
 
 interface ContaClientProps{
@@ -131,7 +132,8 @@ export default function ContaClient({obrasConcluidas}: ContaClientProps) {
 
       <p>Perfil: {conta.perfis.join(", ")}</p>
       <p>Status: {conta.ativo ? "Ativa" : "Inativa"}</p>
-
+      <Link href="/conta/comentarios">Meus comentários</Link>
+      
       <form onSubmit={handleSubmit}>
         <label htmlFor="nome">Nome: </label>
         <input

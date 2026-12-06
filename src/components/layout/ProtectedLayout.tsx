@@ -42,7 +42,13 @@ export function ProtectedLayout({children}: {children:ReactNode}){
                     </nav>
 
                     <div className={styles.conta}>
-                        <span>{account?.nome}</span>
+                        <Link
+                            href="/conta"
+                            className={styles.linkConta}
+                            aria-label={`Abrir conta de ${account?.nome}`}
+                        >
+                            {account?.nome}
+                        </Link>
                         <button type="button" className={styles.sair} onClick={handleLogout}>
                             Sair
                         </button>
