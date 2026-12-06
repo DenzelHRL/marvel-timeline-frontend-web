@@ -157,6 +157,13 @@ export function DetalheObra({ slug }: { slug: string }) {
 
             {erroSpoiler && <p className={styles.erro}>{erroSpoiler}</p>}
           </div>
+
+          <Link
+            href={`/obras/${obra.slug}/comentarios`}
+            className={styles.linkComentarios}
+          >
+            Ver comentarios
+          </Link>
         </div>
       </div>
     </section>
