@@ -109,6 +109,10 @@ export function LoginForm(){
                         {enviando ? "Entrando..." : "Entrar"}
                     </button>
                 </form>
+                <p className={styles.footerLink}>
+                    Ainda não tem conta?{" "}
+                    <Link href="/cadastro">Criar conta</Link>
+                </p>
             </section>
         </main>
     );
