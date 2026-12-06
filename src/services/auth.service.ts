@@ -36,12 +36,6 @@ interface PermissionPage {
     };
 }
 
-export interface RegisterRequest{
-    nome: string;
-    email: string;
-    senha: string;
-}
-
 const limite_permissoes_pag = 50;
 
 //Cadastro
@@ -57,6 +51,13 @@ export interface RegisterResponse {
     email: string;
     ativo: boolean;
     criadoEm: string;
+}
+
+//Att conta
+export interface UpdateAccountRequest {
+    nome?: string;
+    email?: string;
+    
 }
 
 export const authService = {
@@ -111,6 +112,12 @@ export const authService = {
             dados
         );
 
+        return response.data;
+    },
+
+    //Att conta
+    async updateAccount(dados: UpdateAccountRequest): Promise<Account>{
+        const response = await api.patch<Account>("/usuarios/me", dados);
         return response.data;
     }
 };

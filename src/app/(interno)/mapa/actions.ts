@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { marcarObraComoVista, desmarcarObraComoVista } from "../../../services/progresso";
-import { cookies } from "next/headers";
+import { getSessionToken } from "@/lib/auth-server";
 
 export async function marcarComoVistaAction(
   _mensagemAnterior: string | null,
@@ -14,7 +14,7 @@ export async function marcarComoVistaAction(
     return "Selecione uma obra.";
   }
 
-  const token = (await cookies()).get("token")?.value;
+  const token = await getSessionToken();
 
   if (!token) {
     return "Faça login para atualizar seu progresso.";
@@ -40,7 +40,7 @@ export async function desmarcarComoVistaAction(
     return "Selecione uma obra.";
   }
 
-  const token = (await cookies()).get("token")?.value;
+  const token = await getSessionToken();
 
   if (!token) {
     return "Faça login para atualizar seu progresso.";
