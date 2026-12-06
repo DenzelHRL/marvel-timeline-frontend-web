@@ -1,5 +1,6 @@
 "use client";
 
+import { comCartaz } from "@/data/cartazes";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
@@ -52,7 +53,7 @@ export default function ObrasPage() {
 
         if (cancelado) return;
 
-        setObras(res.dados);
+        setObras(res.dados.map(comCartaz));
         setTotalPaginas(res.totalPaginas);
       } catch {
         if (cancelado) return;
