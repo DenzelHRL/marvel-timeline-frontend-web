@@ -1,5 +1,6 @@
 "use client";
 
+import { comCartaz } from "@/data/cartazes";
 import axios from "axios";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -31,7 +32,7 @@ export function DetalheObra({ slug }: { slug: string }) {
       try {
         const dados = await buscarObraPorSlug(slug);
         if (!cancelado) {
-          setObra(dados);
+          setObra(comCartaz(dados));
         }
       } catch (err) {
         if (cancelado) return;
@@ -60,7 +61,7 @@ export function DetalheObra({ slug }: { slug: string }) {
 
     try {
       const dados = await buscarObraPorSlug(slug, true);
-      setObra(dados);
+      setObra(comCartaz(dados));
       setSpoilerAberto(true);
     } catch {
       setErroSpoiler("Nao foi possivel carregar o resumo com spoiler.");

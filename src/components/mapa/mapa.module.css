@@ -70,6 +70,14 @@
   background: color-mix(in srgb, var(--primary) 88%, var(--foreground));
 }
 
+.linkGestaoTrilhas {
+  justify-self: start;
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
 .barraProgresso {
   display: grid;
   gap: 0.5rem;
@@ -139,6 +147,7 @@
 }
 
 .seletorTrilha :is(select, button):focus-visible,
+.linkGestaoTrilhas:focus-visible,
 .paginacao a:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 3px;
