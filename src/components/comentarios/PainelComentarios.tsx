@@ -3,7 +3,7 @@
 import { ComentarioItem } from "./ComentarioItem";
 import { useRouter } from "next/navigation";
 import { FormComentario } from "./FormComentario";
-import {listarComentarios, postComentario, type RespostaComentarios, editarComentario, excluirComentario, admComentario} from "../../services/comentarios";
+import {listarComentarios, postComentario, type RespostaComentarios, editarComentario, excluirComentario, admComentario, buscarNomes} from "../../services/comentarios";
 import Link from "next/link";
 import { useAuth } from "../../contexts/AuthContext";
 import { useEffect, useState } from "react";
@@ -23,15 +23,20 @@ export function PainelComentarios({ slug, tituloObra, obraId }: PainelComentario
     const [meusComent, setMeusComent] = useState(false);
     const [resposta, setResposta] = useState<RespostaComentarios | null>(null);
     const [erro, setErro] = useState(false);
+    const [nomes, setNomes] = useState<string[]>([]);
 
     const totalPaginas = resposta?.meta.totalPaginas ?? 1;
 
     async function carregar() {
         try {
             const usuarioId = meusComent && account ? account.id : "";
-            setResposta(await listarComentarios(slug, pagina, spoiler, usuarioId));
+            const nova = await listarComentarios(slug, pagina, spoiler, usuarioId);
+            if (hasPermission("usuarios:consultar_todos")) {
+                setNomes(await buscarNomes(nova.dados.map((c) => c.usuarioId)));
+            }
+            setResposta(nova);
             setErro(false);
-        } catch {
+        } catch (e) {
             setErro(true);
         }
     }
@@ -135,11 +140,12 @@ export function PainelComentarios({ slug, tituloObra, obraId }: PainelComentario
                             <div className="quantidade-comentarios">
                                 {resposta.meta.total} comentário(s)
                             </div>
-                            {resposta.dados.map((c) => (
+                            {resposta.dados.map((c, i) => (
                                 <ComentarioItem key={c.id} id={c.id} texto={c.texto} spoiler={c.contemSpoiler} 
                                     editavel={c.usuarioId === account?.id && hasPermission("comentarios:editar_proprio")}
                                     excluivel={c.usuarioId === account?.id && hasPermission("comentarios:remover_proprio")}
                                     onEditar={editar} onExcluir={excluir} onOcultar={ocultar} admMode={hasPermission("comentarios:moderar")}
+                                    autor={account && account.id === c.usuarioId ? account.nome : (nomes[i] ?? "Usuário")}
                                 />
                             ))}
                         </>

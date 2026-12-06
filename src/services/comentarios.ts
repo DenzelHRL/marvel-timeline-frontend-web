@@ -103,3 +103,26 @@ export async function admComentario(id: string, status: "OCULTO" | "PUBLICADO") 
         })
 
 }
+
+export async function admListaComents(pagina: number, status:string, contemSpoiler: string){
+    const resposta = await api.get<RespostaComentarios>(`/admin/comentarios`, {
+        params: {
+            pagina, limite: 10, status: status || undefined, contemSpoiler: contemSpoiler || undefined
+        }
+    })
+    return resposta.data;
+}
+
+export async function buscarNomes(ids: string[]) {
+    const nomes: string[] = [];
+
+    for (const id of ids) {
+        try {
+            const resposta = await api.get(`/admin/usuarios/${encodeURIComponent(id)}`);
+            nomes.push(resposta.data.nome);
+        } catch {
+            nomes.push("Usuário");
+        }
+    }
+    return nomes;
+}

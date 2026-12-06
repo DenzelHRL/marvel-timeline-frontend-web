@@ -16,9 +16,10 @@ type ComentarioItemProps = {
   onExcluir: (id: string) => Promise<void>;
   admMode: boolean;
   onOcultar: (id: string) => Promise<void>;
+  autor: string;
 };
 
-export function ComentarioItem({ id, texto, spoiler, editavel, excluivel, onEditar, onExcluir, admMode, onOcultar }: ComentarioItemProps) {
+export function ComentarioItem({ id, texto, spoiler, editavel, excluivel, onEditar, onExcluir, admMode, onOcultar, autor }: ComentarioItemProps) {
   const [revelado, setRevelado] = useState<string | null>(null);
   const [editando, setEditando] = useState(false);
   const [confirmando, setConfirmando] = useState(false);
@@ -62,6 +63,7 @@ export function ComentarioItem({ id, texto, spoiler, editavel, excluivel, onEdit
 
   return (
     <div className={oculto ? "card-comentario card-spoiler" : "card-comentario"}>
+      <p className="comentario-autor">{autor}</p>
         {spoiler && <SeloSpoiler />}
 
         {editando && (
