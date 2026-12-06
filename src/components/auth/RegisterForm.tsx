@@ -108,8 +108,8 @@ export function RegisterForm() {
         </form>
 
         <p className={styles.footerLink}>
-          Já tem conta? 
-        <Link href="/login">Entrar</Link></p>
+          Já tem conta?{" "}
+          <Link href="/login">Entrar</Link></p>
       </section>
     </main>
   );
