@@ -1,4 +1,5 @@
 import {api} from "#lib/api/client";
+import { relancarErroApi } from "../erros";
 import {PersonagemApi, ListaPersonagensApi} from "../types"
 
 export type CriarPersonagemApi ={
@@ -17,26 +18,38 @@ export type EditarPersonagemApi ={
 
 
 async function listarPersonagens(nome: string, pagina: number, limite: number, signal: AbortSignal): Promise<ListaPersonagensApi>{
-    const response = await api.get<ListaPersonagensApi>("/personagens", {
-        params: {
-            nome,
-            pagina,
-            limite
-        },
-        signal
-    });
+    try{
+        const response = await api.get<ListaPersonagensApi>("/personagens", {
+            params: {
+                nome,
+                pagina,
+                limite
+            },
+            signal
+        });
 
-    return response.data;
+        return response.data;
+    }catch (e){
+        relancarErroApi(e);
+    }
 }
 
 async function criarPersonagem(dados: CriarPersonagemApi) {
-    const response = await api.post<PersonagemApi>("/personagens", dados);
-    return response.data;
+    try{
+        const response = await api.post<PersonagemApi>("/personagens", dados);
+        return response.data;
+    }catch (e){
+        relancarErroApi(e);
+    }
 }
 
 async function editarPersonagem(id:string, dados: EditarPersonagemApi) {
-    const response = await api.patch<PersonagemApi>(`/personagens/${id}`, dados);
-    return response.data;
+    try{
+        const response = await api.patch<PersonagemApi>(`/personagens/${id}`, dados);
+        return response.data;
+    }catch (e){
+        relancarErroApi(e);
+    }
 }
 
 export {listarPersonagens, criarPersonagem, editarPersonagem};

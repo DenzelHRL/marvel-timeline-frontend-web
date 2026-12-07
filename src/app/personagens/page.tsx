@@ -20,57 +20,17 @@ import "./_components/botoes-painel.css";
 import { useCriarEditarAcontecimento } from "./_hooks/useAcontecimentoCriacaoEdicao";
 import { useRemoverAcontecimento } from "./_hooks/useRemoverAcontecimento";
 import FormAcontecimento from "./_components/FormAcontecimento";
-
+import { useVincularPersonagemAcontecimento } from "./_hooks/useVincularPersonagemAcontecimento";
+import FormVincularPersonagem from "./_components/FormVincularPersonagem";
+import { editarAcontecimento } from "./_services/acontecimentos";
+import { useRemoverVinculoPersonagem } from "./_hooks/useRemoverVinculoPersonagem";
+import { useCatalogoObras } from "./_hooks/useCatalogoObras";
+import { useIdsPersonagensVinculados } from "./_hooks/useIdsPersonagensVinculados";
 
 type FiltroVinculo = "todos" | "vinculado" | "sem-vinculo";
-type ObraSlug = (typeof OBRAS)[number]["slug"];
 
 // Por enquanto vai ficar mockado msm 👌
-const OBRAS = [
-  { slug: "os-vingadores", titulo: "Os Vingadores (2012)" },
-  { slug: "vingadores-guerra-infinita", titulo: "Vingadores: Guerra Infinita" },
-  { slug: "thor", titulo: "Thor (2011)" },
-];
-
-const DADOS_DAS_OBRAS = {
-  "os-vingadores": {
-    titulo: "Os Vingadores",
-    ano: 2012,
-    tipo: "Filme",
-    resumo:
-      "Os heróis se unem pela primeira vez para enfrentar a invasão Chitauri em Nova York.",
-    personagensPrincipais: [
-      { id: "tony-stark", nome: "Tony Stark" },
-      { id: "steve-rogers", nome: "Steve Rogers" },
-      { id: "natasha-romanoff", nome: "Natasha Romanoff" },
-      { id: "thor", nome: "Thor" },
-    ],
-    acontecimentos: [
-      { id: "formacao", titulo: "Formação dos Vingadores" },
-      { id: "batalha", titulo: "Batalha de Nova York" },
-    ],
-  },
-  "thor": {
-    titulo: "Thor",
-    ano: 2011,
-    tipo: "Filme",
-    resumo:
-      "Thor é afastado de Asgard e enviado à Terra, onde precisa aprender a agir sem seus poderes.",
-    personagensPrincipais: [
-      { id: "thor", nome: "Thor" },
-    ],
-    acontecimentos: [
-      { id: "exilio", titulo: "Thor é enviado à Terra" },
-    ],
-  },
-  "vingadores-guerra-infinita":{
-    titulo: 'Vingadores: Guerra Infinita',
-    ano: 2018,
-    tipo: 'FILME',
-    resumo:
-      'Heróis de vários lugares se unem para impedir que Thanos reúna as Joias do Infinito.',
-  }
-};// Remover depois do teste :D
+// Remover depois do teste :D
 
 export default function PaginaPersonagens() {
   const { account, isLoading, hasPermission } = useAuth();
@@ -85,7 +45,8 @@ export default function PaginaPersonagens() {
   const [nome, setNome]= useState("");
   const [pagina, setPag] = useState(1);
 
-  const[obraSlug, setObraSlug] = useState<ObraSlug | "">("");
+  const [obraSlug, setObraSlug] = useState("");
+
   const[vinculo, setVinculo] = useState<FiltroVinculo>("todos");
   const [personagemSelecionadoId, setPersonagemSelecionadoId] = useState<string | null>(null);
   
@@ -99,8 +60,11 @@ export default function PaginaPersonagens() {
 
   const [pgAcontecimentos, setPgAcontecimentos] = useState(1);
   const [versaoAcontecimentos, setVersaoAcontecimentos] = useState(0);
-    
-  const {resultadoElenco, carregandoElenco, erroElenco} = useElencoAcontecimento(acontecimentoId, paginaElenco)
+
+  const [acontecimentoVincularId, setAcontecimentoVincularId] = useState<string | null>(null);
+  const [versaoElenco, setVersaoElenco] = useState(0);
+
+  const {resultadoElenco, carregandoElenco, erroElenco} = useElencoAcontecimento(acontecimentoId, paginaElenco, versaoElenco)
   
   const {resultadoPersonagem, carregandoPersonagem, erroPersonagem} = usePersonagens(nome, pagina, versaoPersonagens);
   
@@ -113,6 +77,13 @@ export default function PaginaPersonagens() {
   const { removerParticipacao, processandoRemocaoParticipacao, erroRemocaoParticipacao } = useRemoverParticipacao();
   
   const { removerAcontecimento, processandoRemocaoAcontecimento, erroRemocaoAcontecimento } = useRemoverAcontecimento();
+
+  const {removerVinculoPersonagem, processandoRemocaoVinculo, erroRemocaoVinculoPersonagem} = useRemoverVinculoPersonagem();
+
+  const { obras, carregandoObras, erroObras } = useCatalogoObras();
+
+  const { idsVinculados, erroVinculos } = useIdsPersonagensVinculados(obraSlug, versaoParticipacoes);
+
   
   
   function alterarObra(novoSlug: string){
@@ -144,12 +115,14 @@ export default function PaginaPersonagens() {
     setPagElenco(1);
   }
 
+  const vinculosDisponiveis = idsVinculados !== null;
+
   const personagensPainel = (resultadoPersonagem?.itens ?? []).map((p) =>({
     id: p.id,
     slug: p.slug,
     nome: p.nome,
     descricao: p.descricaoPublica,
-    vinculo: obraSlug !== "",
+    vinculo: idsVinculados?.has(p.id) ?? false,
   }));
 
   const acontecimentosPainel = (resultadoAcontecimento?.itens ?? []).map((a) => ({
@@ -171,6 +144,10 @@ export default function PaginaPersonagens() {
 
   const edicaoAcontecimento = useCriarEditarAcontecimento (() =>{
     setVersaoAcontecimentos((v) => v+1)
+  })
+
+  const vinculoAcontecimento  = useVincularPersonagemAcontecimento(() => {
+    setVersaoElenco((v) => v+1);
   })
 
   const obraLista = resultadoParticipacao?.obra;
@@ -222,32 +199,41 @@ export default function PaginaPersonagens() {
     return removida;
   }
 
+  function abrirVinculoPersonagem(acontecimentoId: string){
+    setAcontecimentoVincularId(acontecimentoId);
+    vinculoAcontecimento.abrirCriacao()
+  }
+
+  async function removerPersonagemAcontecimento(acontecimentoId: string, personagemId: string): Promise<boolean> {
+    const removido = await removerVinculoPersonagem(acontecimentoId, personagemId);
+
+    if (removido) {
+      setVersaoElenco((v) => v + 1);
+    }
+
+    return removido;
+  }
+
   const partPainel = mapearParticipacoes(resultadoParticipacao?.itens ?? [], personagensCatalogo);
 
   function filtrarPersonagens(){
     const termoBusca = nome.trim().toLocaleLowerCase("pt-BR");
     const correspondeAoNome = personagensPainel.filter((p) => p.nome.toLocaleLowerCase("pt-BR").includes(termoBusca))
     
-    const temVinculoNaObra = correspondeAoNome.map((p) =>{
-      const vinculado = p.vinculo;
-      
-      return {...p, vinculo: vinculado}
-    });
-      
-    const correspondeAoFiltroDeVinculo = temVinculoNaObra.filter((p) => vinculo === "todos" || (vinculo === "vinculado" && p.vinculo) || (vinculo === "sem-vinculo" && !p.vinculo))
-    
-    return correspondeAoFiltroDeVinculo; 
+    if (vinculo === "todos" || !vinculosDisponiveis) {
+      return correspondeAoNome;
+    }
+
+    return correspondeAoNome.filter((personagem) =>
+      vinculo === "vinculado" ? personagem.vinculo : !personagem.vinculo,
+    ); 
   }
 
   const personagensFiltrados = filtrarPersonagens()
 
-  const personagemSelecionado = personagensPainel.find((p) => p.id === personagemSelecionadoId);
-  const primeiraObraPersonagem= OBRAS.find((o) => o.slug === personagemSelecionado?.slug[0]);
-  const personagemParticipa= obraSlug!== "" && personagemSelecionado?.vinculo;
+  const obraDoCatalogo = obras.find((obra) => obra.slug === obraSlug);
 
-  const slugExibir = personagemParticipa ? obraSlug : primeiraObraPersonagem || obraSlug;
-
-  const obraSelecionada = slugExibir ? DADOS_DAS_OBRAS[slugExibir as keyof typeof DADOS_DAS_OBRAS] : null;
+  const obraSelecionada = obraDoCatalogo ? { titulo: obraDoCatalogo.titulo, ano: obraDoCatalogo.anoLancamento, tipo: obraDoCatalogo.tipo === "FILME" ? "Filme" : "Temporada", resumo: obraDoCatalogo.resumoSemSpoiler} : null;
 
   const podeAbrirFormAcontecimento = edicaoAcontecimento.acontecimentoEmEdicao ? podeEditarAcontecimento : podeCriarAcontecimento;
   
@@ -264,7 +250,10 @@ export default function PaginaPersonagens() {
           )}
       </section>)}
       <section className="area-filtros">
-        <FiltrosPersonagens nome={nome} obraSlug={obraSlug} obraSelecionada={obraSlug !== ""} vinculo={vinculo} obras={OBRAS} aoAlterarNome={alterarNome} aoAlterarObra={alterarObra} aoAlterarVinculo={alterarVinculo}/>
+        <FiltrosPersonagens nome={nome} obraSlug={obraSlug} obraSelecionada={vinculosDisponiveis} vinculo={vinculo} obras={obras} aoAlterarNome={alterarNome} aoAlterarObra={alterarObra} aoAlterarVinculo={alterarVinculo}/>
+        {carregandoObras && <p>Carregando obras…</p>}
+        {erroObras && <p role="alert">{erroObras}</p>}
+        {erroVinculos && <p role="alert">{erroVinculos}</p>}
       </section>
       
       <div className="paineis-personagens">
@@ -276,7 +265,7 @@ export default function PaginaPersonagens() {
           {!carregandoPersonagem && !erroPersonagem && resultadoPersonagem && (
             <>
               <PainelPersonagens personagens={personagensFiltrados} 
-              obraSelecionada={obraSlug !== ""} aoSelecionarPersonagem={setPersonagemSelecionadoId} 
+              obraSelecionada={vinculosDisponiveis} aoSelecionarPersonagem={setPersonagemSelecionadoId} 
               pagina={pagina} totalPag={resultadoPersonagem.meta.totalPag} voltarPag={() => setPag(pagina-1)} avancarPag={() => setPag(pagina + 1)}
               aoEditar={podeEditarPersonagem ? editarPersonagemPorId : undefined}/>
             </>
@@ -286,7 +275,7 @@ export default function PaginaPersonagens() {
         
         <div className="coluna-participacoes-acontecimentos">
           <div className="participacoes">
-            <PainelParticipacaoObra obra={obraSelecionada ?? null} obraSeleciona={Boolean(slugExibir)} participacoes={partPainel} 
+            <PainelParticipacaoObra obra={obraSelecionada} obraSeleciona={Boolean(obraSlug)} participacoes={partPainel} 
               carregandoParticipacoes={carregandoParticipacao || carregandoCatalogo} erroParticipacoes={erroParticipacao ?? erroCatalogo}
               pagina={pgPart} totalPag={resultadoParticipacao?.meta.totalPaginas ?? 0}
               voltarPag={() => {
@@ -328,10 +317,26 @@ export default function PaginaPersonagens() {
                     aoRemover={podeEditarAcontecimento && obraIdAcontecimento ? removerAcontecimentoPorId : undefined}
                     removendo={processandoRemocaoAcontecimento}
                     erroRemocao={erroRemocaoAcontecimento}
+                    aoVincularPersonagem={
+                      podeEditarAcontecimento && obraIdAcontecimento ? abrirVinculoPersonagem : undefined
+                    }
+                    aoRemoverPersonagem={
+                      podeEditarAcontecimento ? removerPersonagemAcontecimento : undefined
+                    }
+                    removendoVinculo={processandoRemocaoVinculo} 
+                    erroRemocaoVinculo={erroRemocaoVinculoPersonagem}
                   />
                   {podeAbrirFormAcontecimento && obraIdAcontecimento && edicaoAcontecimento.formAberto && (
                     <FormAcontecimento key={edicaoAcontecimento.acontecimentoEmEdicao?.id ?? obraIdAcontecimento} aberto={edicaoAcontecimento.formAberto}
                       obraId={obraIdAcontecimento} acontecimento={edicaoAcontecimento.acontecimentoEmEdicao} alterarAbertura={edicaoAcontecimento.alterarAbertura} salvar={edicaoAcontecimento.salvarAcontecimento}
+                    />
+                  )}
+                  {podeEditarAcontecimento && vinculoAcontecimento.formAberto && acontecimentoVincularId && (
+                    <FormVincularPersonagem key={acontecimentoVincularId} aberto={vinculoAcontecimento.formAberto}
+                      personagens={personagensCatalogo} alterarAbertura={vinculoAcontecimento.alterarAbertura} 
+                      salvar={(personagemId) => vinculoAcontecimento.salvarVinculoAcontecimento({
+                        acontecimentoId: acontecimentoVincularId, personagemId,
+                      })}
                     />
                   )}
                 </>

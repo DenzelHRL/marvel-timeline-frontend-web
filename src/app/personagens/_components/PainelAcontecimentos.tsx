@@ -29,16 +29,21 @@ type PainelAcontecimentosProps = {
     aoRemover?: (id: string) => Promise<boolean>;
     removendo?: boolean;
     erroRemocao?: string | null;
+    aoVincularPersonagem?: (id: string) => void;
+    aoRemoverPersonagem?: (id: string, personagemId: string) => Promise<boolean>;
+    removendoVinculo?: boolean;
+    erroRemocaoVinculo?: string | null;
 }
 
 function PainelAcontecimentos({acontecimentos, acontecimentoAbertoId, 
     aoAbrirAcontecimento, resultadoElenco, carregandoElenco, erroElenco, pagina, totalPag, 
-    voltarPag, avancarPag, aoEditar, aoVincular, aoRemover, removendo, erroRemocao}: PainelAcontecimentosProps){
+    voltarPag, avancarPag, aoEditar, aoVincular, aoRemover, aoVincularPersonagem, aoRemoverPersonagem, removendo, erroRemocao, removendoVinculo, erroRemocaoVinculo}: PainelAcontecimentosProps){
     
     const [acontecimentoSelecionada, setAcontecimentoSelecionada] = useState<AcontecimentoPainel | null>(null);
-    const podeAbrirAcoes = Boolean(aoEditar || aoRemover);
+    const podeAbrirAcoes = Boolean(aoEditar || aoRemover || aoVincularPersonagem);
+    const [vinculoSelecionado, setVinculoSelecionado] = useState<{acontecimentoId: string; personagemId: string; nome: string;} | null>(null);
 
-    function listarElenco(){
+    function listarElenco(acontecimentoId: string){
         return(
             <>
                 {carregandoElenco && <p>Carregando elenco...</p>}
@@ -50,7 +55,15 @@ function PainelAcontecimentos({acontecimentos, acontecimentoAbertoId,
                     <ul>
                         {resultadoElenco.itens.map((p) => (
                             <li key={p.id}>
-                                {p.nome}
+                                {aoRemoverPersonagem ? (
+                                    <button type="button" className="botao-painel botao-painel--compacto"  aria-haspopup="dialog"
+                                        onClick={() => setVinculoSelecionado({acontecimentoId, personagemId: p.id, nome: p.nome})}
+                                    >
+                                    {p.nome}
+                                    </button>
+                                ) : (
+                                    <span>{p.nome}</span>
+                                )}
                             </li>
                         ))}
                     </ul>
@@ -62,7 +75,7 @@ function PainelAcontecimentos({acontecimentos, acontecimentoAbertoId,
         const lista= acontecimentos.map((a) => (
             <li key={a.id}>
                 <Card className="acontecimento-card">
-                    <details open={acontecimentoAbertoId === a.id} onToggle={
+                    <details open={acontecimentoAbertoId === a.id } onToggle={
                         (e) =>{
                             if(e.currentTarget.open){
                                 aoAbrirAcontecimento(a.id);
@@ -89,7 +102,7 @@ function PainelAcontecimentos({acontecimentos, acontecimentoAbertoId,
 
                             <p><strong>Personagens: </strong></p>
                             <div className="elenco-container">
-                                {acontecimentoAbertoId == a.id && listarElenco()}
+                                {acontecimentoAbertoId === a.id && listarElenco(a.id)}
                             </div>
                         </CardContent>
                     </details>
@@ -143,6 +156,17 @@ function PainelAcontecimentos({acontecimentos, acontecimentoAbertoId,
                                         {removendo ? "Removendo…" : "Remover"}
                                     </button>
                                 )}
+
+                                {aoVincularPersonagem && (
+                                    <button type="button" className="botao-painel botao-painel--principal" disabled={removendo}
+                                        onClick={() => {
+                                            const id = acontecimentoSelecionada.id;
+                                            setAcontecimentoSelecionada(null);
+                                            aoVincularPersonagem(id);
+                                        }}>
+                                            Vincular personagem
+                                        </button>
+                                )}
                                 {erroRemocao && <p role="alert">{erroRemocao}</p>}
                             </DialogFooter>
                         </DialogContent>
@@ -151,6 +175,61 @@ function PainelAcontecimentos({acontecimentos, acontecimentoAbertoId,
             </Dialog>
 
         );
+    }
+
+    function popUpRemover(){
+        return(
+            <Dialog
+                open={vinculoSelecionado !== null && Boolean(aoRemoverPersonagem)}
+                onOpenChange={(aberto) => {
+                    if (!aberto && !removendoVinculo) {
+                    setVinculoSelecionado(null);
+                    }
+                }}
+                >
+                {vinculoSelecionado && aoRemoverPersonagem && (
+                    <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Remover vínculo</DialogTitle>
+                        <DialogDescription>
+                        Remover {vinculoSelecionado.nome} do elenco deste acontecimento?
+                        </DialogDescription>
+                    </DialogHeader>
+
+                    {erroRemocaoVinculo && <p role="alert">{erroRemocaoVinculo}</p>}
+
+                    <DialogFooter>
+                        <button
+                        type="button"
+                        className="botao-painel"
+                        disabled={removendoVinculo}
+                        onClick={() => setVinculoSelecionado(null)}
+                        >
+                        Cancelar
+                        </button>
+
+                        <button
+                        type="button"
+                        className="botao-painel botao-painel--perigo"
+                        disabled={removendoVinculo}
+                        onClick={async () => {
+                            const removido = await aoRemoverPersonagem(
+                            vinculoSelecionado.acontecimentoId,
+                            vinculoSelecionado.personagemId,
+                            );
+
+                            if (removido) {
+                            setVinculoSelecionado(null);
+                            }
+                        }}
+                        >
+                        {removendoVinculo ? "Removendo…" : "Remover vínculo"}
+                        </button>
+                    </DialogFooter>
+                    </DialogContent>
+                )}
+            </Dialog>
+        )
     }
 
     return(
@@ -179,6 +258,7 @@ function PainelAcontecimentos({acontecimentos, acontecimentoAbertoId,
                 )}
             </div>
             {popUp()}
+            {popUpRemover()}
         </section>
     );
 }

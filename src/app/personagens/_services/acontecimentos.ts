@@ -1,5 +1,6 @@
 import {api} from "#lib/api/client";
 import {ListaPersonagensApi} from "../types"
+import { relancarErroApi } from "@/app/personagens/erros";
 
 export type AcontecimentoApi ={
     id: string;
@@ -43,50 +44,90 @@ export type AtualizarAcontecimentoApi ={
     spoiler?: boolean;
 };
 
+export type VincularAcontecimentoApi = {
+    acontecimentoId: string;
+    personagemId: string;
+}
+
 async function listarAcontecimentos(obraSlug: string, pagina: number, limite: number, signal: AbortSignal): Promise<ListaAcontecimentosApi>{
+    try{
+        const response = await api.get<ListaAcontecimentosApi>(`/obras/${obraSlug}/acontecimentos`, {
+            params: {
+                pagina,
+                limite
+            },
+            signal
+        });
     
-    const response = await api.get<ListaAcontecimentosApi>(`/obras/${obraSlug}/acontecimentos`, {
-        params: {
-            pagina,
-            limite
-        },
-        signal
-    });
-    
-    return response.data;
+        return response.data;
+    }catch (e){
+        relancarErroApi(e);
+    }
 }
 
 async function elencoAcontecimento(acontecimentoId: string, pagina: number, limite: number, signal: AbortSignal): Promise<ListaPersonagensApi>{
-    const response = await api.get<ListaPersonagensApi>(`/acontecimentos/${acontecimentoId}/personagens`, {
-        params: {
-            pagina,
-            limite
-        },
-        signal
-    });
+    try{
+        const response = await api.get<ListaPersonagensApi>(`/acontecimentos/${acontecimentoId}/personagens`, {
+            params: {
+                pagina,
+                limite
+            },
+            signal
+        });
     
-    return response.data;
+        return response.data;
+    }catch (e){
+        relancarErroApi(e);
+    }
 }
 
 async function criarAcontecimento(dados: CriarAcontecimentoApi) {
-    const response = await api.post<AcontecimentoApi>(`/obras/${dados.obraId}/acontecimentos`, {
-        titulo: dados.titulo,
-        categoria: dados.categoria,
-        posicao: dados.posicao,
-        descricao: dados.descricao,
-        spoiler: dados.spoiler,
-    });
-    return response.data;
+    try{
+        const response = await api.post<AcontecimentoApi>(`/obras/${dados.obraId}/acontecimentos`, {
+            titulo: dados.titulo,
+            categoria: dados.categoria,
+            posicao: dados.posicao,
+            descricao: dados.descricao,
+            spoiler: dados.spoiler,
+        });
+        return response.data;
+    }catch (e){
+        relancarErroApi(e);
+    }
 }
 
 async function editarAcontecimento(id:string, dados: AtualizarAcontecimentoApi) {
-    const response = await api.patch<AcontecimentoApi>(`/acontecimentos/${id}`, dados) ;
-    return response.data;
+    try{
+        const response = await api.patch<AcontecimentoApi>(`/acontecimentos/${id}`, dados) ;
+        return response.data;
+    }catch (e){
+        relancarErroApi(e);
+    }
 }
 
 async function remover(id:string): Promise<void> {
-    await api.delete(`/acontecimentos/${id}`);
+    try{
+        await api.delete(`/acontecimentos/${id}`);
+    }catch (e){
+        relancarErroApi(e);
+    }
 }
 
+async function vincularPersonagemAcontecimento(id: string, personagemId: string) {
+    try{
+        const response = await api.post<VincularAcontecimentoApi>(`acontecimentos/${id}/personagens`, {personagemId});
+        return response.data;
+    }catch (e){
+        relancarErroApi(e);
+    }
+}
 
-export {listarAcontecimentos, elencoAcontecimento, criarAcontecimento, editarAcontecimento, remover};
+async function removerPersonagem(id:string, personagemId: string): Promise<void> {
+    try{
+        await api.delete(`/acontecimentos/${id}/personagens/${personagemId}`);
+    }catch (e){
+        relancarErroApi(e);
+    }
+}
+
+export {listarAcontecimentos, elencoAcontecimento, criarAcontecimento, editarAcontecimento, remover, vincularPersonagemAcontecimento, removerPersonagem};

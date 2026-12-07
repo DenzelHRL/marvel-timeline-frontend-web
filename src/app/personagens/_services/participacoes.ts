@@ -1,4 +1,5 @@
 import {api} from "#lib/api/client";
+import { relancarErroApi } from "../erros";
 import { ListaParticipacoesApi, ParticipacaoApi } from "../types";
 
 export type CriarParticipacaoApi = {
@@ -31,23 +32,35 @@ async function listarParticipacoes(obraSlug: string, pagina: number, limite: num
 }
 
 async function vincularParticipacao(dados: CriarParticipacaoApi) {
-    const response = await api.post<ParticipacaoApi>(`/obras/${dados.obraId}/participacoes`, {
-        personagemId: dados.personagemId,
-        papel: dados.papel,
-        descricao_publica: dados.descricaoPublica,
-        presenca_e_spoiler: dados.presencaESpoiler,
-        desfecho_spoiler: dados.desfechoSpoiler,
-    });
-    return response.data;
+    try{
+        const response = await api.post<ParticipacaoApi>(`/obras/${dados.obraId}/participacoes`, {
+            personagemId: dados.personagemId,
+            papel: dados.papel,
+            descricao_publica: dados.descricaoPublica,
+            presenca_e_spoiler: dados.presencaESpoiler,
+            desfecho_spoiler: dados.desfechoSpoiler,
+        });
+        return response.data;
+    }catch (e){
+        relancarErroApi(e);
+    }
 }
 
 async function editarParticipacao(id:string, dados: AtualizarParticipacaoApi) {
-    const response = await api.patch<ParticipacaoApi>(`/participacoes/${id}`, dados);
-    return response.data;
+    try{
+        const response = await api.patch<ParticipacaoApi>(`/participacoes/${id}`, dados);
+        return response.data;
+    }catch (e){
+        relancarErroApi(e);
+    }
 }
 
 async function remover(id:string): Promise<void> {
-    await api.delete(`/participacoes/${id}`);
+    try{
+        await api.delete(`/participacoes/${id}`);
+    }catch (e){
+        relancarErroApi(e);
+    }
 }
 
 
