@@ -68,7 +68,7 @@ function FormPersonagem({aberto, personagem, alterarAbertura, salvar}: Props){
 
                     <label htmlFor="personagem-slug">Slug do Personagem</label>
                     <input type="text" name="slug" id="personagem-slug" className="caixa-texto" defaultValue={personagem?.slug ?? ""} 
-                        title="Use letras minúsculas, números e hífens entre palavras" required maxLength={160} pattern="[a-z0-9]+(-[a-z0-9])*" 
+                        title="Use letras minúsculas, números e hífens entre palavras" required maxLength={160} pattern={"[a-z0-9]+(?:\\x2D[a-z0-9]+)*"} 
                     />
 
                     <label htmlFor="personagem-descricao" >Descrição do Personagem</label>

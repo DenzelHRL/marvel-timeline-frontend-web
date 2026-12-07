@@ -72,7 +72,7 @@ export default function PaginaPersonagens() {
   
   const {resultadoParticipacao, carregandoParticipacao, erroParticipacao} = useParticipacoes(obraSlug, pgPart, versaoParticipacoes);
   
-  const {personagensCatalogo, carregandoCatalogo, erroCatalogo} = useCatalogoPersonagens();
+  const {personagensCatalogo, carregandoCatalogo, erroCatalogo} = useCatalogoPersonagens(versaoPersonagens);
   
   const { removerParticipacao, processandoRemocaoParticipacao, erroRemocaoParticipacao } = useRemoverParticipacao();
   

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { listarPersonagens } from "../_services/personagens";
 import { PersonagemApi } from "../types";
 
-export default function useCatalogoPersonagens(){
+export default function useCatalogoPersonagens(versaoPersonagens: number){
     const [personagensCatalogo, setPersonagensCatalogo]= useState<PersonagemApi[]>([]);
     const [carregandoCatalogo, setCarregando] = useState(true);
     const [erroCatalogo, setErro] = useState<string | null>(null);
@@ -44,7 +44,7 @@ export default function useCatalogoPersonagens(){
         return () => {
             controlador.abort();
         }
-    }, []);
+    }, [versaoPersonagens]);
     return {personagensCatalogo, carregandoCatalogo, erroCatalogo};
 
 }

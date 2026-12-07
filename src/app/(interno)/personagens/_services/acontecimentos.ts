@@ -1,6 +1,6 @@
 import {api} from "#lib/api/client";
 import {ListaPersonagensApi} from "../types"
-import { relancarErroApi } from "@/app/personagens/erros";
+import { relancarErroApi } from "@/app/(interno)/personagens/erros";
 
 export type AcontecimentoApi ={
     id: string;
