@@ -1,0 +1,219 @@
+.titulo-comentarios{
+    text-align: center;
+    margin-top: 20px;
+    color: var(--foreground);
+    font-size: 1.75rem;
+    font-weight: 700;
+}
+
+.card-comentario{
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px;
+    margin-left: 10px;
+    margin-right: 10px;
+    margin-top: 16px;
+}
+
+.card-spoiler {
+    background: var(--background);
+}
+
+.quantidade-comentarios{
+    text-align: right;
+    font-size: 16px;
+    margin: 10px;
+    color: var(--foreground);
+}
+
+.card-comentario button{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.comentario-autor{
+    margin: 0 10px 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted-foreground);
+}
+
+.comentario-texto{
+    font-size: 16px;
+    margin: 8px 10px;
+    color: var(--foreground);
+}
+
+.botao-revelar{
+    background: var(--card);
+    border: 1px solid var(--primary);
+    border-radius: 4px;
+    color: var(--primary);
+    padding: 4px 8px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.botao-principal{
+    background: var(--primary);
+    color: var(--primary-foreground);
+    min-height: 44px;
+}
+
+.comentario-spoiler{
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    display: flex;
+    margin-bottom: 16px;
+}
+
+.selo-spoiler {
+    display: inline-block;
+    border: 1px solid var(--primary);
+    border-radius: 10px;
+    color: var(--primary);
+    padding: 2px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    margin: 0 10px 8px;
+}
+
+.nomeObraLink{
+    color: var(--primary);
+    text-align: center;
+    font-size: 20px;
+    text-decoration: none;
+    font-weight: 700;
+    margin-left: 10px;
+    margin-right: 10px;
+}
+
+.obraLink{
+    padding: 2px;
+    display: flex;
+    align-items: center;
+    border-radius: 10px;
+    max-width: fit-content;
+}
+
+.form-comentario-texto {
+    display: block;
+    width: 100%;
+    height: 64px;
+    box-sizing: border-box;
+    resize: none;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--foreground);
+    font-size: 16px;
+    padding: 0 10px;
+    margin-top: 10px;
+}
+
+.form-comentario-rodape{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--foreground);
+}
+
+.form-comentario-esquerda{
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.comentario-contador{
+    justify-content: center;
+    color: var(--muted-foreground);
+}
+
+.form-comentario-esquerda button,
+.filtro-comentarios button {
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.spoilerBotaoSoQueNao{
+    background: var(--background);
+    color: var(--primary);
+    border: 1px solid var(--primary);
+}
+
+.spoilerBotao{
+    background: var(--primary);
+    color: var(--primary-foreground);
+    border: 1px solid var(--primary);
+}
+
+.form-comentario-erro,
+.comentario-erro{
+    color: var(--destructive);
+    font-size: 14px;
+    font-weight: 700;
+    margin-right: 10px;
+    text-decoration: underline;
+}
+
+.filtro-comentarios {
+    display: flex;
+    gap: 12px;
+    color: var(--foreground);
+    height: 80%;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.filtro-comentarios label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.filtro-comentarios select {
+    background: var(--background);
+    color: var(--foreground);
+    border: 1px solid var(--primary);
+    border-radius: 4px;
+    padding: 4px 8px;
+}
+
+.paginacao {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin: 16px 10px;
+}
+
+.botao-revelar:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.botao-revelar:focus-visible,
+.spoilerBotao:focus-visible,
+.spoilerBotaoSoQueNao:focus-visible,
+.form-comentario-texto:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+}
+
+.comentario-botoes{
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-top: 12px;
+}
+
+.botao-adm {
+    margin-right: auto;
+}

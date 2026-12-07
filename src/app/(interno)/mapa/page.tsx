@@ -1,6 +1,7 @@
 import { MapaMultiverso } from "../../../components/mapa/MapaMultiverso";
 import { buscarEtapasDaTrilha, listarTrilhas } from "../../../services/trilhas";
 import { BarraProgresso } from "../../../components/mapa/BarraProgresso";
+import { LinkGestaoTrilhas } from "../../../components/mapa/LinkGestaoTrilhas";
 import { buscarResumoProgresso, listarObrasConcluidas } from "../../../services/progresso";
 import Form from "next/form";
 import Link from "next/link";
@@ -55,6 +56,7 @@ export default async function MapaPage({ searchParams }: MapaPageProps) {
               <button type="submit">Abrir trilha</button>
             </Form>
           )}
+          <LinkGestaoTrilhas />
         </div>
         {progresso && <BarraProgresso {...progresso} />}
         {ativa && token && !progresso && (

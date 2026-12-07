@@ -5,6 +5,7 @@ import axios from "axios";
 import Link from "next/link";
 import { authService } from "@/services/auth.service";
 import styles from "./LoginForm.module.css";
+import { DoomsdayLogo } from "./DoomsdayLogo";
 
 export function RegisterForm() {
   const [nome, setNome] = useState("");
@@ -54,6 +55,9 @@ export function RegisterForm() {
   return (
     <main className={styles.page}>
       <section className={styles.card}>
+
+        <div className={styles.logo}><DoomsdayLogo /></div>
+        <p className={styles.brandInCard}>Marvel Timeline</p>
         <h1>Criar conta</h1>
 
         <form className={styles.form} onSubmit={handleSubmit}>
@@ -103,9 +107,9 @@ export function RegisterForm() {
           </button>
         </form>
 
-        <p className={styles.subtitle}>
-          Já tem conta? <Link href="/login">Entrar</Link>
-        </p>
+        <p className={styles.footerLink}>
+          Já tem conta?{" "}
+          <Link href="/login">Entrar</Link></p>
       </section>
     </main>
   );

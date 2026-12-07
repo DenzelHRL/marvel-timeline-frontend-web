@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import styles from "./LoginForm.module.css";
+import { DoomsdayLogo } from "./DoomsdayLogo";
 
 export function LoginForm(){
     const router = useRouter();
@@ -51,8 +52,8 @@ export function LoginForm(){
             </header>
 
             <section className={styles.card} aria-labelledby="login-title">
-                <div className={styles.logo} aria-hidden="true">
-                    ✦
+                <div className={styles.logo}>
+                    <DoomsdayLogo />
                 </div>
 
                 <p className={styles.brandInCard}>Marvel Timeline</p>
@@ -108,6 +109,10 @@ export function LoginForm(){
                         {enviando ? "Entrando..." : "Entrar"}
                     </button>
                 </form>
+                <p className={styles.footerLink}>
+                    Ainda não tem conta?{" "}
+                    <Link href="/cadastro">Criar conta</Link>
+                </p>
             </section>
         </main>
     );
