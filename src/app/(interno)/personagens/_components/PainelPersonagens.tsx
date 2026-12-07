@@ -1,12 +1,11 @@
 "use client";
 import { useState } from "react";
-import {Card, CardContent, CardDescription, CardTitle} from "@/components/ui/card"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "#components/ui/dialog";
 import BotaoPaginacao from "./BotaoPaginacao";
-import ImagemPersonagem from "./ImagemPersonagem";
 import "./personagens.css";
+import CardPersonagem from "./CardPersonagem";
 
-type PersonagemPainel={
+export type PersonagemPainel={
     id: string;
     nome: string;
     descricao: string | null;
@@ -25,54 +24,39 @@ type PainelPersonagensProps = {
     totalPag: number;
     voltarPag: () => void;
     avancarPag: () => void;
+    aoEditar?: (id: string) => void;
 };
 
-function PainelPersonagens({personagens, obraSelecionada, aoSelecionarPersonagem, pagina, totalPag, voltarPag, avancarPag}: PainelPersonagensProps){
+function PainelPersonagens({personagens, obraSelecionada, aoSelecionarPersonagem, pagina, totalPag, voltarPag, avancarPag, aoEditar}: PainelPersonagensProps){
     const [cardSelecionado, setCardSelecionado] = useState<PersonagemPainel | null> (null);
     const [personagemPopUpAtivado, setPersonagemSelecionado] = useState<PersonagemPainel | null> (null);
 
     function listarPersonagens(){
-        const lista = personagens.map((p) => (
-            <li key={p.id}>
-                <Card className="personagem-card">
-                    <button type="button" className="personagem-card-botao" aria-label={`Ver detalhes de ${p.nome}`} aria-pressed={cardSelecionado?.id === p.id} onClick={() => {
-                        setCardSelecionado(p); aoSelecionarPersonagem(p.id)}} onDoubleClick={() => setPersonagemSelecionado(p)}>
-                        <CardContent className="personagem-conteudo"> 
-                            <div className="personagens-texto">
-                                <ImagemPersonagem slug={p.slug} nome={p.nome}/>
-                                <div className="personagem-dados">
-                                    <CardTitle><strong>{p.nome ? p.nome : "Nome não disponível"}</strong></CardTitle>
-                                    <CardDescription>{p.descricao ? p.descricao : "Nenhuma descrição disponível."}</CardDescription>
-                                </div>
-                            </div>
-                            {obraSelecionada && (p.vinculo ? (
-                                <span className="etiqueta-vinculo" aria-label="Personagem vinculado">Vinculado</span>
-                            ) : (
-                                <span className="etiqueta-vinculo" aria-label="Personagem não vinculado">Não Vinculado</span>
-                            ))}
-                        </CardContent>
-                    </button>
-                    {cardSelecionado?.id === p.id && !personagemPopUpAtivado?.id && (
-                        <button type="button" onClick={() => setPersonagemSelecionado(p)}>
-                            Ver Detalhes de {p.nome}
-                        </button>
-                    )}
-                </Card>
-            </li>
-        ))
+        const lista = personagens.map((p) => {
+            const selecionado = cardSelecionado?.id === p.id;
 
-        if(lista.length === 0){
+            return(
+                <li key={p.id}>
+                    <CardPersonagem personagem={p} obraSelecionada={obraSelecionada} selecionado={selecionado} 
+                        exibirAcoes={selecionado && !personagemPopUpAtivado?.id} 
+                        aoSelecionar={() => {setCardSelecionado(p); aoSelecionarPersonagem(p.id);}}
+                        aoVerDetalhes={() => setPersonagemSelecionado(p)}
+                        aoEditar={aoEditar ? () => aoEditar(p.id) : undefined}
+                    />
+                </li>
+            )
+        })
+        if (lista.length === 0){
             return(
                 <li><p className="nenhum-personagem">Nenhum personagem encontrado.</p></li>
-            );
+            )
         }
-        
-        return(
-            lista
-        );
+
+        return lista;
     }
 
     function popUpPersonagem(){
+        // Lembrar de voltar aqui *******
         return(
             <Dialog open={personagemPopUpAtivado !== null} onOpenChange={(aberto: any) => {
                 if(!aberto) setPersonagemSelecionado(null);

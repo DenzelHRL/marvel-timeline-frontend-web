@@ -1,0 +1,102 @@
+.formulario-modal {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.formulario-modal label {
+  display: grid;
+  gap: 0.35rem;
+  color: #eef5ef;
+  font-weight: 600;
+}
+
+.formulario-modal :is(input:not([type="checkbox"]), select, textarea) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #71877b;
+  border-radius: 0.5rem;
+  background: #101c17;
+  color: #f4faf5;
+  color-scheme: dark;
+  font: inherit;
+}
+
+.formulario-modal label + :is(input, select, textarea) {
+  margin-top: -0.4rem;
+}
+
+.formulario-modal textarea {
+  min-height: 4.5rem;
+  resize: vertical;
+}
+
+.formulario-modal .formulario-modal-checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+.formulario-modal-checkbox input {
+  flex: none;
+  margin-top: 0.2rem;
+  accent-color: #ccd483;
+}
+
+.formulario-modal .formulario-modal-acoes{
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin: 0.25rem 0 0;
+  padding: 0.875rem 0 0;
+  border-top: 1px solid #52665c;
+  border-radius: 0;
+  background: transparent;
+}
+
+.formulario-modal-acoes button {
+  min-height: 2.75rem;
+  padding: 0.55rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.formulario-modal-acoes .formulario-modal-cancelar {
+  border-color: #71877b;
+  background: transparent;
+  color: #eef5ef;
+}
+
+.formulario-modal-acoes .formulario-modal-cancelar:hover:not(:disabled) {
+  background: #2b4035;
+}
+
+.formulario-modal-acoes .formulario-modal-confirmar {
+  background: #ccd483;
+  color: #1c2614;
+}
+
+.formulario-modal-acoes .formulario-modal-confirmar:hover:not(:disabled) {
+  background: #e0e7a0;
+}
+
+.formulario-modal :is(input, select, textarea, button):focus-visible {
+  outline: 2px solid #e0e7a0;
+  outline-offset: 2px;
+}
+
+.formulario-modal-acoes button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.formulario-modal [role="alert"] {
+  color: #ffb4ab;
+}

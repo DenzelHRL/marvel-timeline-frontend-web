@@ -39,6 +39,12 @@ export function ProtectedLayout({children}: {children:ReactNode}){
                         <Link href="/mapa" aria-current={pathname === "/mapa" ? "page" : undefined}>
                             Mapa
                         </Link>
+                        <Link
+                            href="/personagens"
+                            aria-current={pathname === "/personagens" ? "page" : undefined}
+                            >
+                            Personagens
+                        </Link>
                     </nav>
 
                     <div className={styles.conta}>

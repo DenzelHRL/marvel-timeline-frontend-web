@@ -1,0 +1,67 @@
+.botao-painel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 2.5rem;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid #9ba7ba;
+  border-radius: 0.6rem;
+  background: linear-gradient(180deg, #303b4c, #18202e);
+  color: #f5f7fb;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    background 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.botao-painel--compacto {
+  min-height: 2rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  background: #19212e;
+}
+
+.botao-painel:hover:not(:disabled) {
+  border-color: #e4e994;
+  background: #293344;
+  box-shadow: 0 0 0.5rem rgb(228 233 148 / 18%);
+}
+
+.botao-painel--principal {
+  border-color: #eef2aa;
+  background: linear-gradient(180deg, #e5ea9b, #b6c064);
+  color: #1a2110;
+  font-weight: 700;
+}
+
+.botao-painel--principal:hover:not(:disabled) {
+  background: linear-gradient(180deg, #f2f5b2, #c9d378);
+  box-shadow: 0 0 0.65rem rgb(228 233 148 / 35%);
+}
+
+.botao-painel--perigo {
+  border-color: #bd7d85;
+  background: #2d2028;
+  color: #ffdbe0;
+}
+
+.botao-painel--perigo:hover:not(:disabled) {
+  border-color: #f2a3ac;
+  background: #442630;
+  box-shadow: none;
+}
+
+.botao-painel:focus-visible {
+  outline: 2px solid #eef2aa;
+  outline-offset: 3px;
+}
+
+.botao-painel:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

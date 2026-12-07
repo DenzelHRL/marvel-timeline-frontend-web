@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import {elencoAcontecimento} from "../_services/acontecimentos";
 import {ListaPersonagensApi} from "../types"
 
-export function useElencoAcontecimento(acontecimentoId: string | null, pagina: number){
+export function useElencoAcontecimento(acontecimentoId: string | null, pagina: number, versaoElenco: number){
     const [resultadoElenco, setResultado]= useState<ListaPersonagensApi | null>(null);
     const [carregandoElenco, setCarregando]= useState(false);
     const [erroElenco, setErro]= useState<string | null>(null);
@@ -43,7 +43,7 @@ export function useElencoAcontecimento(acontecimentoId: string | null, pagina: n
         return() =>{
             controlador.abort();
         };
-    }, [acontecimentoId, pagina]);
+    }, [acontecimentoId, pagina, versaoElenco]);
 
     return{resultadoElenco, carregandoElenco, erroElenco};
 }

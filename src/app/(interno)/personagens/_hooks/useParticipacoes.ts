@@ -1,9 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
-import listarParticipacoes from "../_services/participacoes"
+import {listarParticipacoes} from "../_services/participacoes"
 import { ListaParticipacoesApi } from "../types";
 
-export default function useParticipacoes(obraSlug: string, pagina: number){
+export default function useParticipacoes(obraSlug: string, pagina: number, versaoParticipacoes: number){
     const [resultadoParticipacao, setResultado]= useState<ListaParticipacoesApi | null>(null);
     const [carregandoParticipacao, setCarregando]= useState(false);
     const [erroParticipacao, setErro]= useState<string | null>(null);
@@ -43,7 +43,7 @@ export default function useParticipacoes(obraSlug: string, pagina: number){
         return() =>{
             controlador.abort();
         };
-    }, [obraSlug, pagina]);
+    }, [obraSlug, pagina, versaoParticipacoes]);
 
     return{resultadoParticipacao, carregandoParticipacao, erroParticipacao};
     
